@@ -33,7 +33,7 @@ No publication or GitHub release is authorized by completing this checklist. The
 
 - [ ] Push reviewed source into the dedicated, approved SDK repository. No workflow was uploaded or executed on GitHub in this implementation session.
 - [ ] Review immutable action pins in eng/action-pins.json and .github/workflows; CI has read-only permissions and no Kirora/NuGet secrets.
-- [ ] Configure the nuget environment with required reviewers and prevent-self-review, plus appropriate branch restrictions. The preflight inspects these protections before the publication job can access secrets.
+- [ ] Configure the nuget environment with at least one required reviewer (self-approval is allowed) and restrict it to the main branch. The preflight inspects these protections before the publication job can access secrets.
 - [ ] On nuget.org (account menu → Trusted Publishing), add a GitHub Actions policy: repository owner `kiroratech`, repository `kirora-dotnet`, workflow file `publish.yml`, environment `nuget`. There is no long-lived API key: each run exchanges a GitHub OIDC token for a key valid for one hour.
 - [ ] Add a `NUGET_USER` secret to the `nuget` environment with the nuget.org username that owns the policy (the profile name, not an email address).
 - [ ] Run CI on the approved commit. The publish workflow reruns validation and checks approved metadata, dedicated Git root, origin URL, repository commit and SourceLink mapping.
