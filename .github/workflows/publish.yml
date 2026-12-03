@@ -1,15 +1,15 @@
-name: Publish approved NuGet alpha
+name: Publish to NuGet
 on:
   workflow_dispatch:
     inputs:
       confirmation:
-        description: 'Type PUBLISH KIRORA ALPHA after reviewing the release checklist'
+        description: 'Type PUBLISH KIRORA after reviewing the release checklist'
         required: true
         type: string
 permissions:
   contents: read
 concurrency:
-  group: kirora-alpha-publication
+  group: kirora-publication
   cancel-in-progress: false
 env:
   KIRORA_RUN_INTEGRATION: '0'
@@ -18,7 +18,7 @@ env:
   DOTNET_CLI_TELEMETRY_OPTOUT: '1'
 jobs:
   preflight:
-    if: github.ref_name == github.event.repository.default_branch && inputs.confirmation == 'PUBLISH KIRORA ALPHA'
+    if: github.ref_name == github.event.repository.default_branch && inputs.confirmation == 'PUBLISH KIRORA'
     runs-on: ubuntu-latest
     permissions:
       contents: read
@@ -40,7 +40,11 @@ jobs:
   publish:
     needs: preflight
     runs-on: ubuntu-latest
-    environment: nuget-alpha
+    environment: nuget
+    permissions:
+      contents: read
+      # Lets NuGet/login exchange a GitHub OIDC token for a short-lived nuget.org key (trusted publishing).
+      id-token: write
     env:
       KiroraReleaseProperties: ${{ github.workspace }}/artifacts/approved-release.props
     steps:
@@ -75,13 +79,18 @@ jobs:
           PYCODE
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
-          name: approved-alpha
+          name: approved-release
           path: |
             src/Kirora/bin/Release/*.nupkg
             src/Kirora/bin/Release/*.snupkg
-      - name: Publish only the explicitly approved alpha package
+      - name: Get a short-lived nuget.org key through trusted publishing
+        id: nuget-login
+        uses: NuGet/login@8d196754b4036150537f80ac539e15c2f1028841 # v1
+        with:
+          user: ${{ secrets.NUGET_USER }}
+      - name: Publish only the approved package
         env:
-          NUGET_API_KEY: ${{ secrets.NUGET_API_KEY }}
+          NUGET_API_KEY: ${{ steps.nuget-login.outputs.NUGET_API_KEY }}
         shell: bash
         run: |
           set -euo pipefail
@@ -91,7 +100,7 @@ jobs:
           from pathlib import Path
           config=json.loads(Path('eng/release.json').read_text())
           package='src/Kirora/bin/Release/'+config['packageId']+'.'+config['version']+'.nupkg'
-          # The key is supplied only by the protected environment and is never printed.
+          # The key comes from trusted publishing, is valid for one hour and is never printed. The .snupkg next to the package is pushed too.
           try:
               result=subprocess.run(['dotnet','nuget','push',package,'--source','https://api.nuget.org/v3/index.json','--api-key',os.environ['NUGET_API_KEY']],check=False)
           except OSError:

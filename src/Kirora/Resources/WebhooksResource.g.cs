@@ -5,7 +5,7 @@ using Kirora.Models;
 
 namespace Kirora.Resources;
 
-/// <summary>WebhooksResource Kirora API contract.</summary>
+/// <summary>A webhook is an endpoint of yours that receives Kirora's events, such as `message.delivered`. Each delivery is signed, and a failed one is retried on a schedule, up to eight attempts in all (see Webhooks). Verify each request's signature against the raw body before trusting it, and treat delivery as at least once and unordered. See Webhooks.</summary>
 public sealed class WebhooksResource
 {
     private readonly KiroraHttpTransport transport;

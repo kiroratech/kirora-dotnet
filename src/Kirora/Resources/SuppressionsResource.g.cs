@@ -5,13 +5,13 @@ using Kirora.Models;
 
 namespace Kirora.Resources;
 
-/// <summary>SuppressionsResource Kirora API contract.</summary>
+/// <summary>A suppression is a block on an email address, held whether or not a contact has it, with its reason. A bounce (`bounced`) or a spam complaint about a transactional message (`complained_transactional`) stops all email, transactional included. An unsubscribe (`unsubscribed`), a spam complaint about marketing mail (`complained`) and a block you add (`manual`, `imported`) stop marketing only: receipts, password resets and other transactional email still send.</summary>
 public sealed class SuppressionsResource
 {
     private readonly KiroraHttpTransport transport;
     internal SuppressionsResource(KiroraHttpTransport transport) => this.transport = transport;
 
-    /// <summary>List suppressed email addresses. Operation: listSuppressions.</summary>
+    /// <summary>List suppressed email addresses or phones. Operation: listSuppressions.</summary>
     /// <remarks>Scope: suppressions:read. Retry policy: read. See the operation contract for key-kind restrictions.</remarks>
     public Task<ListSuppressionsResponse> ListAsync(ListSuppressionsQuery? query = null, KiroraRequestOptions? options = null, CancellationToken cancellationToken = default) =>
         transport.SendAsync<ListSuppressionsResponse>(Operations.ListSuppressions, "/v1/suppressions", null, query, options, cancellationToken);
@@ -21,12 +21,12 @@ public sealed class SuppressionsResource
         transport.EnumerateAsync<ListSuppressionsResponse, Suppression>(Operations.ListSuppressions, "/v1/suppressions", query, options,
             page => page.Data, page => page.Meta.Pagination.NextCursor, cancellationToken);
 
-    /// <summary>Add suppressed email addresses. Operation: addSuppressions.</summary>
+    /// <summary>Add suppressed email addresses or phones. Operation: addSuppressions.</summary>
     /// <remarks>Scope: suppressions:write. Retry policy: converges. See the operation contract for key-kind restrictions.</remarks>
     public Task<AddSuppressionsResponse> AddAsync(AddSuppressionsInput body, KiroraRequestOptions? options = null, CancellationToken cancellationToken = default) =>
         transport.SendAsync<AddSuppressionsResponse>(Operations.AddSuppressions, "/v1/suppressions", body, null, options, cancellationToken);
 
-    /// <summary>Delete suppressed email addresses. Operation: deleteSuppressions.</summary>
+    /// <summary>Delete suppressed email addresses or phones. Operation: deleteSuppressions.</summary>
     /// <remarks>Scope: suppressions:write. Retry policy: converges. See the operation contract for key-kind restrictions.</remarks>
     public Task<DeleteSuppressionsResponse> DeleteAsync(DeleteSuppressionsInput body, KiroraRequestOptions? options = null, CancellationToken cancellationToken = default) =>
         transport.SendAsync<DeleteSuppressionsResponse>(Operations.DeleteSuppressions, "/v1/suppressions/delete", body, null, options, cancellationToken);

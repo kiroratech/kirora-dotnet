@@ -5,7 +5,7 @@ using Kirora.Models;
 
 namespace Kirora.Resources;
 
-/// <summary>TagsResource Kirora API contract.</summary>
+/// <summary>A tag is a label on campaigns, journeys, segments and templates, such as "Black Friday", for filtering lists and reports. A tag is not an audience: to group contacts, use a list or a segment. A tag that a segment or journey rule names cannot be deleted until the rule stops naming it.</summary>
 public sealed class TagsResource
 {
     private readonly KiroraHttpTransport transport;

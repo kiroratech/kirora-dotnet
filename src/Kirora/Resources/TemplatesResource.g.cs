@@ -5,7 +5,7 @@ using Kirora.Models;
 
 namespace Kirora.Resources;
 
-/// <summary>TemplatesResource Kirora API contract.</summary>
+/// <summary>A template is a reusable email design: a document of blocks and a theme, saved as a draft and published as numbered versions. Campaigns copy a template when they are built, so editing a template never changes a campaign already made from it. Send only from a published version; an agent key's edits wait for a person to publish them. See Templates as code.</summary>
 public sealed class TemplatesResource
 {
     private readonly KiroraHttpTransport transport;

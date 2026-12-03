@@ -85,19 +85,18 @@ internal sealed class KiroraHttpTransport(HttpClient httpClient, KiroraOptions o
     {
         var snapshot = Snapshot(query) as JsonObject ?? new JsonObject();
         KiroraResponseMetadata? lastMetadata = null;
-        var controls = new KiroraRequestOptions
-        {
-            IdempotencyKey = requestOptions?.IdempotencyKey,
-            ResponseReceived = metadata => { lastMetadata = metadata; requestOptions?.ResponseReceived?.Invoke(metadata); }
-        };
         var seen = new HashSet<string>(StringComparer.Ordinal);
         if (snapshot["cursor"]?.GetValue<string>() is { } initial) seen.Add(initial);
         while (true)
         {
             cancellationToken.ThrowIfCancellationRequested();
-            var page = await ExecuteAsync(operation, path, null, snapshot, controls, cancellationToken,
-                (bytes, metadata) => JsonSerializer.Deserialize(bytes, TypeInfo<TPage>()) ??
-                    throw new KiroraInvalidResponseException("The page was null.", metadata)).ConfigureAwait(false);
+            var page = await ExecuteAsync(operation, path, null, snapshot, requestOptions, cancellationToken,
+                (bytes, metadata) =>
+                {
+                    lastMetadata = metadata;
+                    return JsonSerializer.Deserialize(bytes, TypeInfo<TPage>()) ??
+                        throw new KiroraInvalidResponseException("The page was null.", metadata);
+                }).ConfigureAwait(false);
             foreach (var item in items(page)) { cancellationToken.ThrowIfCancellationRequested(); yield return item; }
             cancellationToken.ThrowIfCancellationRequested();
             var next = cursor(page);
@@ -113,6 +112,8 @@ internal sealed class KiroraHttpTransport(HttpClient httpClient, KiroraOptions o
         byte[]? rawBody = null, string? contentType = null, Stream? destination = null)
     {
         cancellationToken.ThrowIfCancellationRequested();
+        requestOptions?.Validate();
+        var maxRetries = requestOptions?.MaxRetries ?? options.MaxRetries;
         if (operation.Id != "getMe" && rawBody is null) ContractValidator.Validate(operation.Id, body, query);
         var key = requestOptions?.IdempotencyKey;
         if (key is not null)
@@ -173,14 +174,14 @@ internal sealed class KiroraHttpTransport(HttpClient httpClient, KiroraOptions o
                 // OUTCOME_UNKNOWN must always be surfaced; never create a new key automatically.
                 var worthRetrying = error.Code != "IDEMPOTENCY_KEY_OUTCOME_UNKNOWN" &&
                     (error.StatusCode == HttpStatusCode.TooManyRequests || safe && ((int)error.StatusCode >= 500 || error.Code == "IDEMPOTENCY_KEY_IN_USE"));
-                if (attempt >= options.MaxRetries || !worthRetrying) throw;
+                if (attempt >= maxRetries || !worthRetrying) throw;
                 var delay = error.Metadata.RetryAfter ?? Backoff(attempt);
                 if (delay > options.MaxRetryDelay || protectedByKey && delay >= RemainingKeyWindow()) throw;
                 retryFailure = error;
                 mightHaveRun |= error.StatusCode != HttpStatusCode.TooManyRequests;
                 await Task.Delay(delay, cancellationToken).ConfigureAwait(false);
             }
-            catch (KiroraTransportException error) when (safe && attempt < options.MaxRetries)
+            catch (KiroraTransportException error) when (safe && attempt < maxRetries)
             {
                 var delay = Backoff(attempt);
                 if (protectedByKey && delay >= RemainingKeyWindow()) throw;
@@ -207,7 +208,7 @@ internal sealed class KiroraHttpTransport(HttpClient httpClient, KiroraOptions o
         string? contentType = null, Stream? destination = null)
     {
         using var timeout = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
-        timeout.CancelAfter(options.RequestTimeout);
+        timeout.CancelAfter(requestOptions?.RequestTimeout ?? options.RequestTimeout);
         try
         {
             using var request = new HttpRequestMessage(new HttpMethod(operation.Method), new Uri(options.BaseAddress, path));

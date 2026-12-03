@@ -5,7 +5,7 @@ using Kirora.Models;
 
 namespace Kirora.Resources;
 
-/// <summary>SendingDomainsResource Kirora API contract.</summary>
+/// <summary>A sending domain is a domain your email is sent from, with the DNS records that prove you own it. Nothing sends email from an address until its domain is verified here, and a domain can be verified in only one workspace, so use a subdomain for staging.</summary>
 public sealed class SendingDomainsResource
 {
     private readonly KiroraHttpTransport transport;
@@ -45,4 +45,9 @@ public sealed class SendingDomainsResource
     /// <remarks>Scope: domains:read. Retry policy: read. See the operation contract for key-kind restrictions.</remarks>
     public Task<GetSendingDomainUsageResponse> GetUsageAsync(string id, KiroraRequestOptions? options = null, CancellationToken cancellationToken = default) =>
         transport.SendAsync<GetSendingDomainUsageResponse>(Operations.GetSendingDomainUsage, $"/v1/sending-domains/{ResourceHelpers.Segment(id)}/usage", null, null, options, cancellationToken);
+
+    /// <summary>Ask for a sending domain review again. Operation: requestSendingDomainReview.</summary>
+    /// <remarks>Scope: domains:write. Retry policy: converges. See the operation contract for key-kind restrictions.</remarks>
+    public Task<RequestSendingDomainReviewResponse> RequestReviewAsync(string id, KiroraRequestOptions? options = null, CancellationToken cancellationToken = default) =>
+        transport.SendAsync<RequestSendingDomainReviewResponse>(Operations.RequestSendingDomainReview, $"/v1/sending-domains/{ResourceHelpers.Segment(id)}/review", null, null, options, cancellationToken);
 }

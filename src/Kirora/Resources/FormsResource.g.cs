@@ -5,7 +5,7 @@ using Kirora.Models;
 
 namespace Kirora.Resources;
 
-/// <summary>FormsResource Kirora API contract.</summary>
+/// <summary>A form is a hosted sign-up, contact or waitlist form that creates or updates contacts and records the consent they give. Forms share a public link and can be embedded in your site; a submission returns 409 `FORM_CLOSED` once the form is closed by hand, by date or by its limit.</summary>
 public sealed class FormsResource
 {
     private readonly KiroraHttpTransport transport;

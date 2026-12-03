@@ -5,7 +5,7 @@ using Kirora.Models;
 
 namespace Kirora.Resources;
 
-/// <summary>WorkspacesResource Kirora API contract.</summary>
+/// <summary>Partner workspaces let a platform offer messaging to its own customers, one workspace per customer, created and run with a partner key and the `Kirora-Workspace` header. See Choose an integration.</summary>
 public sealed class WorkspacesResource
 {
     private readonly KiroraHttpTransport transport;

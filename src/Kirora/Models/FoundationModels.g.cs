@@ -4,81 +4,81 @@ using System.Text.Json.Serialization;
 
 namespace Kirora.Models;
 
-/// <summary>ApiCallerWorkspace Kirora API contract.</summary>
+/// <summary>The API caller workspace object.</summary>
 public sealed partial class ApiCallerWorkspace
 {
-    /// <summary>Provides the documented configuration or response value.</summary>
+    /// <summary>The ID.</summary>
     [JsonPropertyName("id")]
     public required Guid Id { get; init; }
 
-    /// <summary>Provides the documented configuration or response value.</summary>
+    /// <summary>The name.</summary>
     [JsonPropertyName("name")]
     public required string Name { get; init; }
 }
 
-/// <summary>ApiCallerApiKey Kirora API contract.</summary>
+/// <summary>The API caller API key object.</summary>
 public sealed partial class ApiCallerApiKey
 {
-    /// <summary>Provides the documented configuration or response value.</summary>
+    /// <summary>The ID.</summary>
     [JsonPropertyName("id")]
     public required Guid Id { get; init; }
 
-    /// <summary>Provides the documented configuration or response value.</summary>
+    /// <summary>The name.</summary>
     [JsonPropertyName("name")]
     public required string Name { get; init; }
 
-    /// <summary>Provides the documented configuration or response value.</summary>
+    /// <summary>The kind.</summary>
     [JsonPropertyName("kind")]
     public required string Kind { get; init; }
 
-    /// <summary>Provides the documented configuration or response value.</summary>
+    /// <summary>The source.</summary>
     [JsonPropertyName("source")]
     public required string? Source { get; init; }
 
-    /// <summary>Provides the documented configuration or response value.</summary>
+    /// <summary>The scopes.</summary>
     [JsonPropertyName("scopes")]
     public required IReadOnlyList<string> Scopes { get; init; }
 }
 
-/// <summary>ApiCaller Kirora API contract.</summary>
+/// <summary>The API caller object.</summary>
 public sealed partial class ApiCaller
 {
-    /// <summary>Provides the documented configuration or response value.</summary>
+    /// <summary>The workspace.</summary>
     [JsonPropertyName("workspace")]
     public required ApiCallerWorkspace Workspace { get; init; }
 
-    /// <summary>Provides the documented configuration or response value.</summary>
+    /// <summary>The API key.</summary>
     [JsonPropertyName("apiKey")]
     public required ApiCallerApiKey ApiKey { get; init; }
 }
 
-/// <summary>FieldError Kirora API contract.</summary>
+/// <summary>The field error object.</summary>
 public sealed partial class FieldError
 {
-    /// <summary>Provides the documented configuration or response value.</summary>
+    /// <summary>The in.</summary>
     [JsonPropertyName("in")]
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public string? In { get; init; }
 
-    /// <summary>Provides the documented configuration or response value.</summary>
+    /// <summary>The field.</summary>
     [JsonPropertyName("field")]
     public required string Field { get; init; }
 
-    /// <summary>Provides the documented configuration or response value.</summary>
+    /// <summary>The code.</summary>
     [JsonPropertyName("code")]
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public string? Code { get; init; }
 
-    /// <summary>Provides the documented configuration or response value.</summary>
+    /// <summary>The message.</summary>
     [JsonPropertyName("message")]
     public required string Message { get; init; }
 
-    /// <summary>Provides the documented configuration or response value.</summary>
+    /// <summary>The minimum.</summary>
     [JsonPropertyName("minimum")]
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public double? Minimum { get; init; }
 
-    /// <summary>Provides the documented configuration or response value.</summary>
+    /// <summary>The maximum.</summary>
     [JsonPropertyName("maximum")]
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public double? Maximum { get; init; }

@@ -28,6 +28,7 @@ events,getEventSeries,GET,/v1/events/series,missing,implemented,Events.GetSeries
 events,deleteEventName,DELETE,/v1/events/catalog/{name},missing,implemented,Events.DeleteNameAsync,false,false,events:delete,"integration,partner",done,false
 events,defineEventName,PUT,/v1/events/catalog/{name},missing,implemented,Events.DefineNameAsync,false,false,events:write,"integration,partner",converges,false
 events,listStandardEventNames,GET,/v1/events/standard-names,missing,implemented,Events.ListStandardNamesAsync,false,false,events:read,"integration,agent,partner",read,false
+events,getEvent,GET,/v1/events/{eventId},missing,implemented,Events.GetAsync,false,false,events:read,"integration,agent,partner",read,false
 lists,listLists,GET,/v1/lists,implemented,implemented,Lists.ListAsync,true,true,lists:read,"integration,agent,partner",read,false
 lists,createList,POST,/v1/lists,implemented,implemented,Lists.CreateAsync,true,true,lists:write,"integration,agent,partner",unique,true
 lists,getList,GET,/v1/lists/{id},implemented,implemented,Lists.GetAsync,true,true,lists:read,"integration,agent,partner",read,false
@@ -100,6 +101,7 @@ conversion-goals,createConversionGoal,POST,/v1/conversion-goals,missing,implemen
 conversion-goals,updateConversionGoal,PATCH,/v1/conversion-goals/{id},missing,implemented,ConversionGoals.UpdateAsync,false,false,conversion-goals:write,"integration,agent,partner",converges,false
 conversion-goals,deleteConversionGoal,DELETE,/v1/conversion-goals/{id},missing,implemented,ConversionGoals.DeleteAsync,false,false,conversion-goals:write,"integration,agent,partner",done,false
 conversion-goals,getConversionGoalMetrics,GET,/v1/conversion-goals/{id}/metrics,missing,implemented,ConversionGoals.GetMetricsAsync,false,false,conversion-goals:read,"integration,agent,partner",read,false
+conversion-goals,listConversionGoalMetrics,GET,/v1/conversion-goals/metrics,missing,implemented,ConversionGoals.ListMetricsAsync,false,false,conversion-goals:read,"integration,agent,partner",read,false
 templates,listTemplates,GET,/v1/templates,missing,implemented,Templates.ListAsync,false,false,templates:read,"integration,agent,partner",read,false
 templates,createTemplate,POST,/v1/templates,missing,implemented,Templates.CreateAsync,false,false,templates:write,"integration,agent,partner",unsafe,true
 templates,getTemplate,GET,/v1/templates/{id},missing,implemented,Templates.GetAsync,false,false,templates:read,"integration,agent,partner",read,false
@@ -155,8 +157,15 @@ sending-domains,getSendingDomain,GET,/v1/sending-domains/{id},missing,implemente
 sending-domains,deleteSendingDomain,DELETE,/v1/sending-domains/{id},missing,implemented,SendingDomains.DeleteAsync,false,false,domains:write,"integration,agent,partner",done,false
 sending-domains,checkSendingDomain,POST,/v1/sending-domains/{id}/check,missing,implemented,SendingDomains.CheckAsync,false,false,domains:write,"integration,agent,partner",converges,true
 sending-domains,getSendingDomainUsage,GET,/v1/sending-domains/{id}/usage,missing,implemented,SendingDomains.GetUsageAsync,false,false,domains:read,"integration,agent,partner",read,false
+sending-domains,requestSendingDomainReview,POST,/v1/sending-domains/{id}/review,missing,implemented,SendingDomains.RequestReviewAsync,false,false,domains:write,"integration,agent,partner",converges,true
 senders,listSenders,GET,/v1/senders,missing,implemented,Senders.ListAsync,false,false,domains:read,"integration,agent,partner",read,false
 push-projects,listPushProjects,GET,/v1/push-projects,missing,implemented,PushProjects.ListAsync,false,false,push:read,"integration,agent,partner",read,false
+sms-connections,listSmsConnections,GET,/v1/sms-connections,missing,implemented,SmsConnections.ListAsync,false,false,sms:read,"integration,agent,partner",read,false
+sms-connections,getSmsConnection,GET,/v1/sms-connections/{id},missing,implemented,SmsConnections.GetAsync,false,false,sms:read,"integration,agent,partner",read,false
+sms-senders,listSmsSenders,GET,/v1/sms-senders,missing,implemented,SmsSenders.ListAsync,false,false,sms:read,"integration,agent,partner",read,false
+sms-senders,getSmsSender,GET,/v1/sms-senders/{id},missing,implemented,SmsSenders.GetAsync,false,false,sms:read,"integration,agent,partner",read,false
+sms-senders,listSmsSenderGroups,GET,/v1/sms-sender-groups,missing,implemented,SmsSenders.ListGroupsAsync,false,false,sms:read,"integration,agent,partner",read,false
+sms-senders,getSmsSenderGroup,GET,/v1/sms-sender-groups/{id},missing,implemented,SmsSenders.GetGroupAsync,false,false,sms:read,"integration,agent,partner",read,false
 webhooks,listWebhooks,GET,/v1/webhooks,missing,implemented,Webhooks.ListAsync,false,false,webhooks:read,"integration,agent,partner",read,false
 webhooks,createWebhook,POST,/v1/webhooks,missing,implemented,Webhooks.CreateAsync,false,false,webhooks:write,"integration,partner",unique,true
 webhooks,getWebhook,GET,/v1/webhooks/{id},missing,implemented,Webhooks.GetAsync,false,false,webhooks:read,"integration,agent,partner",read,false
@@ -173,6 +182,7 @@ reports,getOverviewReport,GET,/v1/reports/overview,missing,implemented,Reports.G
 reports,getTransactionalReport,GET,/v1/reports/transactional,missing,implemented,Reports.GetTransactionalAsync,false,false,reports:read,"integration,agent,partner",read,false
 reports,getFunnelReport,POST,/v1/reports/funnel,missing,implemented,Reports.GetFunnelAsync,false,false,reports:read,"integration,agent,partner",read,false
 reports,getRfmSummary,GET,/v1/reports/rfm,missing,implemented,Reports.GetRfmSummaryAsync,false,false,reports:read,"integration,agent,partner",read,false
+reports,listTransactionalMessageReports,GET,/v1/reports/transactional/messages,missing,implemented,Reports.ListTransactionalMessagesAsync,false,false,reports:read,"integration,agent,partner",read,false
 me,getMe,GET,/v1/me,implemented,implemented,Me.GetAsync,true,true,any valid key,"integration,agent,partner",read,false
 workspaces,listWorkspaces,GET,/v1/workspaces,missing,implemented,Workspaces.ListAsync,true,true,workspaces:manage,partner,read,false
 workspaces,createWorkspace,POST,/v1/workspaces,missing,implemented,Workspaces.CreateAsync,true,true,workspaces:manage,partner,unique,true

@@ -16,9 +16,9 @@
         {
           "id": "0192f3a1-7c2e-7d4b-9a10-3e5f6a7b8c9d",
           "externalId": "customer-4821",
-          "email": "amaka@example.com",
-          "firstName": "Amaka",
-          "lastName": "Obi",
+          "email": "olivia@example.com",
+          "firstName": "Olivia",
+          "lastName": "Bennett",
           "phone": "+447700900123",
           "timezone": "Europe/London",
           "country": "GB",
@@ -35,6 +35,30 @@
             },
             "lastPurchasedAt": "2026-03-02T18:20:00.000Z"
           },
+          "purchaseCycle": {
+            "pattern": "regular",
+            "usualDaysBetweenPurchases": 30,
+            "lastPurchasedOn": "2026-03-02",
+            "expectedNextPurchaseOn": "2026-04-01",
+            "daysSinceLastPurchase": 52,
+            "overdueRatio": 1.73,
+            "cycleStatus": "overdue",
+            "reason": "Usually transacts every 30 days; it's been 52."
+          },
+          "predictedValue": {
+            "status": "predicted",
+            "horizonDays": 365,
+            "transactions": 4.2,
+            "probabilityActive": 0.61,
+            "spend": {
+              "currency": "USD",
+              "value": 289
+            },
+            "lifetimeValue": {
+              "currency": "USD",
+              "value": 702
+            }
+          },
           "dates": {
             "birthday": "1992-03-14"
           },
@@ -45,7 +69,8 @@
           },
           "consent": {
             "email": true,
-            "push": false
+            "push": false,
+            "sms": false
           },
           "createdAt": "2026-09-12T08:15:00.000Z",
           "updatedAt": "2026-10-01T09:30:00.000Z",
@@ -55,7 +80,12 @@
           },
           "listIds": [
             "0192f3a2-1b3c-7e5d-8a21-4f6a7b8c9d0e"
-          ]
+          ],
+          "recordSource": {
+            "kind": "form",
+            "id": "0192f3a5-7192-7eb3-8a87-af2a3b4c5d6e",
+            "name": "Newsletter sign-up"
+          }
         }
       ],
       "meta": {
@@ -80,9 +110,9 @@
     "csv": false,
     "request": {
       "externalId": "customer-4821",
-      "email": "amaka@example.com",
-      "firstName": "Amaka",
-      "lastName": "Obi",
+      "email": "olivia@example.com",
+      "firstName": "Olivia",
+      "lastName": "Bennett",
       "phone": "+447700900123",
       "timezone": "Europe/London",
       "dates": {
@@ -106,9 +136,9 @@
       "data": {
         "id": "0192f3a1-7c2e-7d4b-9a10-3e5f6a7b8c9d",
         "externalId": "customer-4821",
-        "email": "amaka@example.com",
-        "firstName": "Amaka",
-        "lastName": "Obi",
+        "email": "olivia@example.com",
+        "firstName": "Olivia",
+        "lastName": "Bennett",
         "phone": "+447700900123",
         "timezone": "Europe/London",
         "country": "GB",
@@ -125,6 +155,30 @@
           },
           "lastPurchasedAt": "2026-03-02T18:20:00.000Z"
         },
+        "purchaseCycle": {
+          "pattern": "regular",
+          "usualDaysBetweenPurchases": 30,
+          "lastPurchasedOn": "2026-03-02",
+          "expectedNextPurchaseOn": "2026-04-01",
+          "daysSinceLastPurchase": 52,
+          "overdueRatio": 1.73,
+          "cycleStatus": "overdue",
+          "reason": "Usually transacts every 30 days; it's been 52."
+        },
+        "predictedValue": {
+          "status": "predicted",
+          "horizonDays": 365,
+          "transactions": 4.2,
+          "probabilityActive": 0.61,
+          "spend": {
+            "currency": "USD",
+            "value": 289
+          },
+          "lifetimeValue": {
+            "currency": "USD",
+            "value": 702
+          }
+        },
         "dates": {
           "birthday": "1992-03-14"
         },
@@ -135,7 +189,8 @@
         },
         "consent": {
           "email": true,
-          "push": false
+          "push": false,
+          "sms": false
         },
         "createdAt": "2026-09-12T08:15:00.000Z",
         "updatedAt": "2026-10-01T09:30:00.000Z",
@@ -145,7 +200,12 @@
         },
         "listIds": [
           "0192f3a2-1b3c-7e5d-8a21-4f6a7b8c9d0e"
-        ]
+        ],
+        "recordSource": {
+          "kind": "form",
+          "id": "0192f3a5-7192-7eb3-8a87-af2a3b4c5d6e",
+          "name": "Newsletter sign-up"
+        }
       },
       "meta": {
         "created": false
@@ -178,9 +238,9 @@
       "data": {
         "id": "0192f3a1-7c2e-7d4b-9a10-3e5f6a7b8c9d",
         "externalId": "customer-4821",
-        "email": "amaka@example.com",
-        "firstName": "Amaka",
-        "lastName": "Obi",
+        "email": "olivia@example.com",
+        "firstName": "Olivia",
+        "lastName": "Bennett",
         "phone": "+447700900123",
         "timezone": "Europe/London",
         "country": "GB",
@@ -197,6 +257,30 @@
           },
           "lastPurchasedAt": "2026-03-02T18:20:00.000Z"
         },
+        "purchaseCycle": {
+          "pattern": "regular",
+          "usualDaysBetweenPurchases": 30,
+          "lastPurchasedOn": "2026-03-02",
+          "expectedNextPurchaseOn": "2026-04-01",
+          "daysSinceLastPurchase": 52,
+          "overdueRatio": 1.73,
+          "cycleStatus": "overdue",
+          "reason": "Usually transacts every 30 days; it's been 52."
+        },
+        "predictedValue": {
+          "status": "predicted",
+          "horizonDays": 365,
+          "transactions": 4.2,
+          "probabilityActive": 0.61,
+          "spend": {
+            "currency": "USD",
+            "value": 289
+          },
+          "lifetimeValue": {
+            "currency": "USD",
+            "value": 702
+          }
+        },
         "dates": {
           "birthday": "1992-03-14"
         },
@@ -207,7 +291,8 @@
         },
         "consent": {
           "email": true,
-          "push": false
+          "push": false,
+          "sms": false
         },
         "createdAt": "2026-09-12T08:15:00.000Z",
         "updatedAt": "2026-10-01T09:30:00.000Z",
@@ -217,7 +302,12 @@
         },
         "listIds": [
           "0192f3a2-1b3c-7e5d-8a21-4f6a7b8c9d0e"
-        ]
+        ],
+        "recordSource": {
+          "kind": "form",
+          "id": "0192f3a5-7192-7eb3-8a87-af2a3b4c5d6e",
+          "name": "Newsletter sign-up"
+        }
       },
       "meta": {
         "created": false
@@ -235,7 +325,7 @@
     "multipart": false,
     "csv": false,
     "request": {
-      "email": "amaka@example.com",
+      "email": "olivia@example.com",
       "attributes": {
         "orders": 3
       }
@@ -245,9 +335,9 @@
       "data": {
         "id": "0192f3a1-7c2e-7d4b-9a10-3e5f6a7b8c9d",
         "externalId": "customer-4821",
-        "email": "amaka@example.com",
-        "firstName": "Amaka",
-        "lastName": "Obi",
+        "email": "olivia@example.com",
+        "firstName": "Olivia",
+        "lastName": "Bennett",
         "phone": "+447700900123",
         "timezone": "Europe/London",
         "country": "GB",
@@ -264,6 +354,30 @@
           },
           "lastPurchasedAt": "2026-03-02T18:20:00.000Z"
         },
+        "purchaseCycle": {
+          "pattern": "regular",
+          "usualDaysBetweenPurchases": 30,
+          "lastPurchasedOn": "2026-03-02",
+          "expectedNextPurchaseOn": "2026-04-01",
+          "daysSinceLastPurchase": 52,
+          "overdueRatio": 1.73,
+          "cycleStatus": "overdue",
+          "reason": "Usually transacts every 30 days; it's been 52."
+        },
+        "predictedValue": {
+          "status": "predicted",
+          "horizonDays": 365,
+          "transactions": 4.2,
+          "probabilityActive": 0.61,
+          "spend": {
+            "currency": "USD",
+            "value": 289
+          },
+          "lifetimeValue": {
+            "currency": "USD",
+            "value": 702
+          }
+        },
         "dates": {
           "birthday": "1992-03-14"
         },
@@ -274,7 +388,8 @@
         },
         "consent": {
           "email": true,
-          "push": false
+          "push": false,
+          "sms": false
         },
         "createdAt": "2026-09-12T08:15:00.000Z",
         "updatedAt": "2026-10-01T09:30:00.000Z",
@@ -284,7 +399,12 @@
         },
         "listIds": [
           "0192f3a2-1b3c-7e5d-8a21-4f6a7b8c9d0e"
-        ]
+        ],
+        "recordSource": {
+          "kind": "form",
+          "id": "0192f3a5-7192-7eb3-8a87-af2a3b4c5d6e",
+          "name": "Newsletter sign-up"
+        }
       },
       "meta": {
         "created": false
@@ -305,8 +425,8 @@
       "contacts": [
         {
           "externalId": "customer-4821",
-          "email": "amaka@example.com",
-          "firstName": "Amaka",
+          "email": "olivia@example.com",
+          "firstName": "Olivia",
           "topics": {
             "0192f3b0-6a1b-7c2d-8e3f-4a5b6c7d8e9f": {
               "subscribed": true
@@ -315,11 +435,11 @@
         },
         {
           "externalId": "customer-9999",
-          "email": "amaka@example.com"
+          "email": "olivia@example.com"
         },
         {
           "externalId": "customer-5310",
-          "email": "tunde@example.com",
+          "email": "mateo@example.com",
           "consent": {
             "email": true
           }
@@ -335,9 +455,9 @@
             "contact": {
               "id": "0192f3a1-7c2e-7d4b-9a10-3e5f6a7b8c9d",
               "externalId": "customer-4821",
-              "email": "amaka@example.com",
-              "firstName": "Amaka",
-              "lastName": "Obi",
+              "email": "olivia@example.com",
+              "firstName": "Olivia",
+              "lastName": "Bennett",
               "phone": "+447700900123",
               "timezone": "Europe/London",
               "country": "GB",
@@ -354,6 +474,30 @@
                 },
                 "lastPurchasedAt": "2026-03-02T18:20:00.000Z"
               },
+              "purchaseCycle": {
+                "pattern": "regular",
+                "usualDaysBetweenPurchases": 30,
+                "lastPurchasedOn": "2026-03-02",
+                "expectedNextPurchaseOn": "2026-04-01",
+                "daysSinceLastPurchase": 52,
+                "overdueRatio": 1.73,
+                "cycleStatus": "overdue",
+                "reason": "Usually transacts every 30 days; it's been 52."
+              },
+              "predictedValue": {
+                "status": "predicted",
+                "horizonDays": 365,
+                "transactions": 4.2,
+                "probabilityActive": 0.61,
+                "spend": {
+                  "currency": "USD",
+                  "value": 289
+                },
+                "lifetimeValue": {
+                  "currency": "USD",
+                  "value": 702
+                }
+              },
               "dates": {
                 "birthday": "1992-03-14"
               },
@@ -364,7 +508,8 @@
               },
               "consent": {
                 "email": true,
-                "push": false
+                "push": false,
+                "sms": false
               },
               "createdAt": "2026-09-12T08:15:00.000Z",
               "updatedAt": "2026-10-01T09:30:00.000Z",
@@ -374,7 +519,12 @@
               },
               "listIds": [
                 "0192f3a2-1b3c-7e5d-8a21-4f6a7b8c9d0e"
-              ]
+              ],
+              "recordSource": {
+                "kind": "form",
+                "id": "0192f3a5-7192-7eb3-8a87-af2a3b4c5d6e",
+                "name": "Newsletter sign-up"
+              }
             }
           },
           {
@@ -421,9 +571,9 @@
       "data": {
         "id": "0192f3a1-7c2e-7d4b-9a10-3e5f6a7b8c9d",
         "externalId": "customer-4821",
-        "email": "amaka@example.com",
-        "firstName": "Amaka",
-        "lastName": "Obi",
+        "email": "olivia@example.com",
+        "firstName": "Olivia",
+        "lastName": "Bennett",
         "phone": "+447700900123",
         "timezone": "Europe/London",
         "country": "GB",
@@ -440,6 +590,30 @@
           },
           "lastPurchasedAt": "2026-03-02T18:20:00.000Z"
         },
+        "purchaseCycle": {
+          "pattern": "regular",
+          "usualDaysBetweenPurchases": 30,
+          "lastPurchasedOn": "2026-03-02",
+          "expectedNextPurchaseOn": "2026-04-01",
+          "daysSinceLastPurchase": 52,
+          "overdueRatio": 1.73,
+          "cycleStatus": "overdue",
+          "reason": "Usually transacts every 30 days; it's been 52."
+        },
+        "predictedValue": {
+          "status": "predicted",
+          "horizonDays": 365,
+          "transactions": 4.2,
+          "probabilityActive": 0.61,
+          "spend": {
+            "currency": "USD",
+            "value": 289
+          },
+          "lifetimeValue": {
+            "currency": "USD",
+            "value": 702
+          }
+        },
         "dates": {
           "birthday": "1992-03-14"
         },
@@ -450,7 +624,8 @@
         },
         "consent": {
           "email": true,
-          "push": false
+          "push": false,
+          "sms": false
         },
         "createdAt": "2026-09-12T08:15:00.000Z",
         "updatedAt": "2026-10-01T09:30:00.000Z",
@@ -460,7 +635,12 @@
         },
         "listIds": [
           "0192f3a2-1b3c-7e5d-8a21-4f6a7b8c9d0e"
-        ]
+        ],
+        "recordSource": {
+          "kind": "form",
+          "id": "0192f3a5-7192-7eb3-8a87-af2a3b4c5d6e",
+          "name": "Newsletter sign-up"
+        }
       }
     }
   },
@@ -477,7 +657,7 @@
     "multipart": false,
     "csv": false,
     "request": {
-      "lastName": "Obi",
+      "lastName": "Bennett",
       "attributes": {
         "plan": "pro"
       }
@@ -487,9 +667,9 @@
       "data": {
         "id": "0192f3a1-7c2e-7d4b-9a10-3e5f6a7b8c9d",
         "externalId": "customer-4821",
-        "email": "amaka@example.com",
-        "firstName": "Amaka",
-        "lastName": "Obi",
+        "email": "olivia@example.com",
+        "firstName": "Olivia",
+        "lastName": "Bennett",
         "phone": "+447700900123",
         "timezone": "Europe/London",
         "country": "GB",
@@ -506,6 +686,30 @@
           },
           "lastPurchasedAt": "2026-03-02T18:20:00.000Z"
         },
+        "purchaseCycle": {
+          "pattern": "regular",
+          "usualDaysBetweenPurchases": 30,
+          "lastPurchasedOn": "2026-03-02",
+          "expectedNextPurchaseOn": "2026-04-01",
+          "daysSinceLastPurchase": 52,
+          "overdueRatio": 1.73,
+          "cycleStatus": "overdue",
+          "reason": "Usually transacts every 30 days; it's been 52."
+        },
+        "predictedValue": {
+          "status": "predicted",
+          "horizonDays": 365,
+          "transactions": 4.2,
+          "probabilityActive": 0.61,
+          "spend": {
+            "currency": "USD",
+            "value": 289
+          },
+          "lifetimeValue": {
+            "currency": "USD",
+            "value": 702
+          }
+        },
         "dates": {
           "birthday": "1992-03-14"
         },
@@ -516,7 +720,8 @@
         },
         "consent": {
           "email": true,
-          "push": false
+          "push": false,
+          "sms": false
         },
         "createdAt": "2026-09-12T08:15:00.000Z",
         "updatedAt": "2026-10-01T09:30:00.000Z",
@@ -526,7 +731,12 @@
         },
         "listIds": [
           "0192f3a2-1b3c-7e5d-8a21-4f6a7b8c9d0e"
-        ]
+        ],
+        "recordSource": {
+          "kind": "form",
+          "id": "0192f3a5-7192-7eb3-8a87-af2a3b4c5d6e",
+          "name": "Newsletter sign-up"
+        }
       }
     }
   },
@@ -559,7 +769,7 @@
     "request": {
       "contacts": [
         {
-          "email": "amaka@example.com"
+          "email": "olivia@example.com"
         },
         {
           "externalId": "customer-0000"
@@ -572,7 +782,7 @@
         "results": [
           {
             "contact": {
-              "email": "amaka@example.com"
+              "email": "olivia@example.com"
             },
             "outcome": "deleted"
           },
@@ -608,9 +818,9 @@
       "data": {
         "id": "0192f3a1-7c2e-7d4b-9a10-3e5f6a7b8c9d",
         "externalId": "customer-4821",
-        "email": "amaka@example.com",
-        "firstName": "Amaka",
-        "lastName": "Obi",
+        "email": "olivia@example.com",
+        "firstName": "Olivia",
+        "lastName": "Bennett",
         "phone": "+447700900123",
         "timezone": "Europe/London",
         "country": "GB",
@@ -627,6 +837,30 @@
           },
           "lastPurchasedAt": "2026-03-02T18:20:00.000Z"
         },
+        "purchaseCycle": {
+          "pattern": "regular",
+          "usualDaysBetweenPurchases": 30,
+          "lastPurchasedOn": "2026-03-02",
+          "expectedNextPurchaseOn": "2026-04-01",
+          "daysSinceLastPurchase": 52,
+          "overdueRatio": 1.73,
+          "cycleStatus": "overdue",
+          "reason": "Usually transacts every 30 days; it's been 52."
+        },
+        "predictedValue": {
+          "status": "predicted",
+          "horizonDays": 365,
+          "transactions": 4.2,
+          "probabilityActive": 0.61,
+          "spend": {
+            "currency": "USD",
+            "value": 289
+          },
+          "lifetimeValue": {
+            "currency": "USD",
+            "value": 702
+          }
+        },
         "dates": {
           "birthday": "1992-03-14"
         },
@@ -637,7 +871,8 @@
         },
         "consent": {
           "email": true,
-          "push": false
+          "push": false,
+          "sms": false
         },
         "createdAt": "2026-09-12T08:15:00.000Z",
         "updatedAt": "2026-10-01T09:30:00.000Z",
@@ -647,7 +882,12 @@
         },
         "listIds": [
           "0192f3a2-1b3c-7e5d-8a21-4f6a7b8c9d0e"
-        ]
+        ],
+        "recordSource": {
+          "kind": "form",
+          "id": "0192f3a5-7192-7eb3-8a87-af2a3b4c5d6e",
+          "name": "Newsletter sign-up"
+        }
       }
     }
   },
@@ -732,9 +972,9 @@
         "contact": {
           "id": "0192f3a1-7c2e-7d4b-9a10-3e5f6a7b8c9d",
           "externalId": "customer-4821",
-          "email": "amaka@example.com",
-          "firstName": "Amaka",
-          "lastName": "Obi",
+          "email": "olivia@example.com",
+          "firstName": "Olivia",
+          "lastName": "Bennett",
           "phone": "+447700900123",
           "timezone": "Europe/London",
           "country": "GB",
@@ -751,6 +991,30 @@
             },
             "lastPurchasedAt": "2026-03-02T18:20:00.000Z"
           },
+          "purchaseCycle": {
+            "pattern": "regular",
+            "usualDaysBetweenPurchases": 30,
+            "lastPurchasedOn": "2026-03-02",
+            "expectedNextPurchaseOn": "2026-04-01",
+            "daysSinceLastPurchase": 52,
+            "overdueRatio": 1.73,
+            "cycleStatus": "overdue",
+            "reason": "Usually transacts every 30 days; it's been 52."
+          },
+          "predictedValue": {
+            "status": "predicted",
+            "horizonDays": 365,
+            "transactions": 4.2,
+            "probabilityActive": 0.61,
+            "spend": {
+              "currency": "USD",
+              "value": 289
+            },
+            "lifetimeValue": {
+              "currency": "USD",
+              "value": 702
+            }
+          },
           "dates": {
             "birthday": "1992-03-14"
           },
@@ -761,7 +1025,8 @@
           },
           "consent": {
             "email": true,
-            "push": false
+            "push": false,
+            "sms": false
           },
           "createdAt": "2026-09-12T08:15:00.000Z",
           "updatedAt": "2026-10-01T09:30:00.000Z",
@@ -771,7 +1036,12 @@
           },
           "listIds": [
             "0192f3a2-1b3c-7e5d-8a21-4f6a7b8c9d0e"
-          ]
+          ],
+          "recordSource": {
+            "kind": "form",
+            "id": "0192f3a5-7192-7eb3-8a87-af2a3b4c5d6e",
+            "name": "Newsletter sign-up"
+          }
         },
         "consentChanges": [
           {
@@ -811,12 +1081,14 @@
             "channel": "email",
             "messageType": "marketing",
             "status": "delivered",
-            "recipientEmail": "amaka@example.com",
+            "recipientEmail": "olivia@example.com",
+            "recipientPhone": null,
             "sentAt": "2026-10-01T09:31:00.000Z",
             "deliveredAt": "2026-10-01T09:31:04.000Z",
             "openedAt": null,
             "clickedAt": null,
             "unsubscribedAt": null,
+            "repliedAt": null,
             "createdAt": "2026-10-01T09:30:58.000Z"
           }
         ],
@@ -1047,7 +1319,7 @@
           "contact": {
             "id": "0192f3a1-7c2e-7d4b-9a10-3e5f6a7b8c9d",
             "externalId": "customer-4821",
-            "email": "amaka@example.com"
+            "email": "olivia@example.com"
           },
           "properties": {
             "order_id": "1001",
@@ -1064,6 +1336,7 @@
             }
           },
           "source": "web",
+          "sourceId": "0192f3e0-6a7b-7c8d-9e0f-1a2b3c4d5e6f",
           "occurredAt": "2026-10-01T09:30:00.000Z",
           "receivedAt": "2026-10-01T09:30:01.204Z",
           "expiresAt": "2027-10-01T09:30:00.000Z"
@@ -1075,11 +1348,12 @@
           "contact": {
             "id": "0192f3a1-7c2e-7d4b-9a10-3e5f6a7b8c9d",
             "externalId": "customer-4821",
-            "email": "amaka@example.com"
+            "email": "olivia@example.com"
           },
           "properties": {},
           "context": null,
           "source": "api",
+          "sourceId": "0192f3e0-7b8c-7d9e-8f0a-2b3c4d5e6f70",
           "occurredAt": "2026-09-30T17:05:00.000Z",
           "receivedAt": "2026-09-30T17:05:00.312Z",
           "expiresAt": "2027-09-30T17:05:00.000Z"
@@ -1110,6 +1384,24 @@
     "response": {
       "data": [
         {
+          "id": "01a1fd10-2b6c-7e41-9a3f-5c8d2e7b4a10",
+          "journey": {
+            "id": "01a1fd10-2b6c-7e41-9a3f-5c8d2e7b4a11",
+            "name": "Abandoned checkout",
+            "status": "active"
+          },
+          "status": "active",
+          "currentStep": {
+            "id": "reminder-email",
+            "name": "Still thinking it over?",
+            "type": "send"
+          },
+          "nextAt": "2026-11-25T10:00:00.000Z",
+          "enteredAt": "2026-11-24T10:00:00.000Z",
+          "endedAt": null,
+          "exitReason": null
+        },
+        {
           "id": "0192f3a4-4e6f-7b80-9d54-7c9d0e1f2a3b",
           "journey": {
             "id": "0192f3a4-3d5e-7a7f-8c43-6b8c9d0e1f2a",
@@ -1118,6 +1410,7 @@
           },
           "status": "completed",
           "currentStep": null,
+          "nextAt": null,
           "enteredAt": "2026-09-12T08:16:00.000Z",
           "endedAt": "2026-09-19T08:16:00.000Z",
           "exitReason": null
@@ -1158,12 +1451,16 @@
           },
           "journey": null,
           "template": null,
+          "copy": null,
+          "language": null,
           "contact": {
             "id": "0192f3a1-7c2e-7d4b-9a10-3e5f6a7b8c9d",
             "externalId": "customer-4821",
-            "email": "amaka@example.com"
+            "email": "olivia@example.com",
+            "firstName": "Olivia",
+            "lastName": "Bennett"
           },
-          "recipientEmail": "amaka@example.com",
+          "recipientEmail": "olivia@example.com",
           "simulated": false,
           "correlationId": null,
           "sendAt": null,
@@ -1175,9 +1472,12 @@
           "clickedByMachine": false,
           "complainedAt": null,
           "bounce": null,
+          "openTracked": true,
+          "clickTracked": true,
           "failure": null,
           "skip": null,
-          "createdAt": "2026-10-01T09:30:58.000Z"
+          "createdAt": "2026-10-01T09:30:58.000Z",
+          "subject": "Your October roast is on its way, Olivia"
         }
       ],
       "meta": {
@@ -1208,14 +1508,18 @@
           "id": "0192f3d1-5c6d-7e7f-9081-2b3c4d5e6f70",
           "contactId": "0192f3a1-7c2e-7d4b-9a10-3e5f6a7b8c9d",
           "pushAppId": "0192f3d0-4b5c-7d6e-8f70-1a2b3c4d5e6f",
-          "externalInstallationId": "device-amaka-iphone",
+          "externalInstallationId": "device-olivia-iphone",
           "platform": "ios",
           "environment": "production",
           "permission": "granted",
           "active": true,
           "invalidatedAt": null,
           "lastSeenAt": "2026-10-01T09:30:00.000Z",
-          "sdk": "ios-sdk/1.0.0",
+          "sdk": "kirora-ios/1.0.0",
+          "appVersion": "2.4.0",
+          "osVersion": "17.4.1",
+          "locale": "en-NG",
+          "timezone": "Europe/London",
           "createdAt": "2026-09-12T08:20:00.000Z"
         }
       ],
@@ -1241,10 +1545,14 @@
     "csv": false,
     "request": {
       "pushAppId": "0192f3d0-4b5c-7d6e-8f70-1a2b3c4d5e6f",
-      "externalInstallationId": "device-amaka-iphone",
+      "externalInstallationId": "device-olivia-iphone",
       "permission": "granted",
       "targetKind": "apns_token",
-      "target": "740f4707bebcf74f9b7c25d48e3358945f6aa01da5ddb387462c7eaf61bb78ad"
+      "target": "740f4707bebcf74f9b7c25d48e3358945f6aa01da5ddb387462c7eaf61bb78ad",
+      "appVersion": "2.4.0",
+      "osVersion": "17.4.1",
+      "locale": "en-NG",
+      "timezone": "Europe/London"
     },
     "status": 200,
     "response": {
@@ -1252,14 +1560,18 @@
         "id": "0192f3d1-6d7e-7f80-a192-3c4d5e6f7081",
         "contactId": "0192f3a1-7c2e-7d4b-9a10-3e5f6a7b8c9d",
         "pushAppId": "0192f3d0-4b5c-7d6e-8f70-1a2b3c4d5e6f",
-        "externalInstallationId": "browser-amaka-chrome",
+        "externalInstallationId": "browser-olivia-chrome",
         "platform": "web",
         "environment": "production",
         "permission": "granted",
         "active": true,
         "invalidatedAt": null,
         "lastSeenAt": "2026-10-01T09:30:00.000Z",
-        "sdk": "ios-sdk/1.0.0",
+        "sdk": "kirora-ios/1.0.0",
+        "appVersion": "2.4.0",
+        "osVersion": "17.4.1",
+        "locale": "en-NG",
+        "timezone": "Europe/London",
         "createdAt": "2026-09-12T08:20:00.000Z"
       }
     }
@@ -1278,7 +1590,7 @@
     "csv": false,
     "request": {
       "pushAppId": "0192f3d0-4b5c-7d6e-8f70-1a2b3c4d5e6f",
-      "externalInstallationId": "browser-amaka-chrome",
+      "externalInstallationId": "browser-olivia-chrome",
       "permission": "granted",
       "targetKind": "web_push_subscription",
       "subscription": {
@@ -1296,14 +1608,18 @@
         "id": "0192f3d1-6d7e-7f80-a192-3c4d5e6f7081",
         "contactId": "0192f3a1-7c2e-7d4b-9a10-3e5f6a7b8c9d",
         "pushAppId": "0192f3d0-4b5c-7d6e-8f70-1a2b3c4d5e6f",
-        "externalInstallationId": "browser-amaka-chrome",
+        "externalInstallationId": "browser-olivia-chrome",
         "platform": "web",
         "environment": "production",
         "permission": "granted",
         "active": true,
         "invalidatedAt": null,
         "lastSeenAt": "2026-10-01T09:30:00.000Z",
-        "sdk": "ios-sdk/1.0.0",
+        "sdk": "kirora-ios/1.0.0",
+        "appVersion": "2.4.0",
+        "osVersion": "17.4.1",
+        "locale": "en-NG",
+        "timezone": "Europe/London",
         "createdAt": "2026-09-12T08:20:00.000Z"
       }
     }
@@ -1396,7 +1712,7 @@
     "multipart": false,
     "csv": false,
     "request": {
-      "email": "amaka@example.com",
+      "email": "olivia@example.com",
       "name": "Checkout Started"
     },
     "status": 201,
@@ -1550,6 +1866,7 @@
           "status": "rejected",
           "name": "Order Completed",
           "source": "api",
+          "sourceId": "0192f3e0-7b8c-7d9e-8f0a-2b3c4d5e6f70",
           "occurredAt": null,
           "receivedAt": "2026-10-01T09:31:12.480Z",
           "payload": {
@@ -1575,7 +1892,7 @@
           "contact": {
             "id": "0192f3a1-7c2e-7d4b-9a10-3e5f6a7b8c9d",
             "externalId": "customer-4821",
-            "email": "amaka@example.com"
+            "email": "olivia@example.com"
           },
           "properties": {
             "order_id": "1001",
@@ -1592,6 +1909,7 @@
             }
           },
           "source": "web",
+          "sourceId": "0192f3e0-6a7b-7c8d-9e0f-1a2b3c4d5e6f",
           "occurredAt": "2026-10-01T09:30:00.000Z",
           "receivedAt": "2026-10-01T09:30:01.204Z",
           "expiresAt": "2027-10-01T09:30:00.000Z"
@@ -1857,6 +2175,52 @@
     }
   },
   {
+    "operationId": "getEvent",
+    "example": "accepted",
+    "method": "GET",
+    "path": "/v1/events/{eventId}",
+    "pathValues": {
+      "eventId": "0192f3a1-7c2e-7d4b-9a10-3e5f6a7b8c9d"
+    },
+    "query": {},
+    "acceptsKey": false,
+    "multipart": false,
+    "csv": false,
+    "request": null,
+    "status": 200,
+    "response": {
+      "data": {
+        "id": "0192f3c0-1a2b-7c3d-8e4f-5a6b7c8d9e0f",
+        "status": "accepted",
+        "name": "Order Completed",
+        "contact": {
+          "id": "0192f3a1-7c2e-7d4b-9a10-3e5f6a7b8c9d",
+          "externalId": "customer-4821",
+          "email": "olivia@example.com"
+        },
+        "properties": {
+          "order_id": "1001",
+          "total": 46.5,
+          "currency": "USD"
+        },
+        "context": {
+          "library": {
+            "name": "kirora-web",
+            "version": "1.4.0"
+          },
+          "page": {
+            "url": "https://shop.example/checkout"
+          }
+        },
+        "source": "web",
+        "sourceId": "0192f3e0-6a7b-7c8d-9e0f-1a2b3c4d5e6f",
+        "occurredAt": "2026-10-01T09:30:00.000Z",
+        "receivedAt": "2026-10-01T09:30:01.204Z",
+        "expiresAt": "2027-10-01T09:30:00.000Z"
+      }
+    }
+  },
+  {
     "operationId": "listLists",
     "example": "all",
     "method": "GET",
@@ -1991,7 +2355,7 @@
     "csv": false,
     "request": {
       "emails": [
-        "amaka@example.com",
+        "olivia@example.com",
         "unknown@example.com"
       ]
     },
@@ -2120,7 +2484,10 @@
                   "operator": "equals",
                   "value": 0
                 },
-                "withinDays": 90
+                "within": {
+                  "value": 90,
+                  "unit": "days"
+                }
               },
               {
                 "type": "list",
@@ -2170,7 +2537,10 @@
               "operator": "equals",
               "value": 0
             },
-            "withinDays": 90
+            "within": {
+              "value": 90,
+              "unit": "days"
+            }
           },
           {
             "type": "list",
@@ -2200,7 +2570,10 @@
                 "operator": "equals",
                 "value": 0
               },
-              "withinDays": 90
+              "within": {
+                "value": 90,
+                "unit": "days"
+              }
             },
             {
               "type": "list",
@@ -2253,7 +2626,10 @@
           {
             "type": "activity",
             "activity": "clicked",
-            "withinDays": 30
+            "within": {
+              "value": 30,
+              "unit": "days"
+            }
           }
         ]
       }
@@ -2284,7 +2660,10 @@
             {
               "type": "activity",
               "activity": "clicked",
-              "withinDays": 30
+              "within": {
+                "value": 30,
+                "unit": "days"
+              }
             }
           ]
         },
@@ -2326,7 +2705,10 @@
                 "operator": "equals",
                 "value": 0
               },
-              "withinDays": 90
+              "within": {
+                "value": 90,
+                "unit": "days"
+              }
             },
             {
               "type": "list",
@@ -2369,7 +2751,10 @@
               "operator": "equals",
               "value": 0
             },
-            "withinDays": 180
+            "within": {
+              "value": 180,
+              "unit": "days"
+            }
           },
           {
             "type": "list",
@@ -2396,7 +2781,10 @@
                 "operator": "equals",
                 "value": 0
               },
-              "withinDays": 180
+              "within": {
+                "value": 180,
+                "unit": "days"
+              }
             },
             {
               "type": "list",
@@ -2453,7 +2841,10 @@
               "operator": "equals",
               "value": 0
             },
-            "withinDays": 90
+            "within": {
+              "value": 90,
+              "unit": "days"
+            }
           },
           {
             "type": "list",
@@ -2472,7 +2863,8 @@
         "countExact": true,
         "reach": {
           "email": 187,
-          "push": 52
+          "push": 52,
+          "sms": 140
         }
       }
     }
@@ -2496,9 +2888,9 @@
         {
           "id": "0192f3a1-7c2e-7d4b-9a10-3e5f6a7b8c9d",
           "externalId": "customer-4821",
-          "email": "amaka@example.com",
-          "firstName": "Amaka",
-          "lastName": "Obi",
+          "email": "olivia@example.com",
+          "firstName": "Olivia",
+          "lastName": "Bennett",
           "phone": "+447700900123",
           "timezone": "Europe/London",
           "country": "GB",
@@ -2515,6 +2907,30 @@
             },
             "lastPurchasedAt": "2026-03-02T18:20:00.000Z"
           },
+          "purchaseCycle": {
+            "pattern": "regular",
+            "usualDaysBetweenPurchases": 30,
+            "lastPurchasedOn": "2026-03-02",
+            "expectedNextPurchaseOn": "2026-04-01",
+            "daysSinceLastPurchase": 52,
+            "overdueRatio": 1.73,
+            "cycleStatus": "overdue",
+            "reason": "Usually transacts every 30 days; it's been 52."
+          },
+          "predictedValue": {
+            "status": "predicted",
+            "horizonDays": 365,
+            "transactions": 4.2,
+            "probabilityActive": 0.61,
+            "spend": {
+              "currency": "USD",
+              "value": 289
+            },
+            "lifetimeValue": {
+              "currency": "USD",
+              "value": 702
+            }
+          },
           "dates": {
             "birthday": "1992-03-14"
           },
@@ -2525,7 +2941,8 @@
           },
           "consent": {
             "email": true,
-            "push": false
+            "push": false,
+            "sms": false
           },
           "createdAt": "2026-09-12T08:15:00.000Z",
           "updatedAt": "2026-10-01T09:30:00.000Z",
@@ -2535,7 +2952,12 @@
           },
           "listIds": [
             "0192f3a2-1b3c-7e5d-8a21-4f6a7b8c9d0e"
-          ]
+          ],
+          "recordSource": {
+            "kind": "form",
+            "id": "0192f3a5-7192-7eb3-8a87-af2a3b4c5d6e",
+            "name": "Newsletter sign-up"
+          }
         }
       ],
       "meta": {
@@ -2570,9 +2992,9 @@
         {
           "id": "0192f3a1-7c2e-7d4b-9a10-3e5f6a7b8c9d",
           "externalId": "customer-4821",
-          "email": "amaka@example.com",
-          "firstName": "Amaka",
-          "lastName": "Obi",
+          "email": "olivia@example.com",
+          "firstName": "Olivia",
+          "lastName": "Bennett",
           "phone": "+447700900123",
           "timezone": "Europe/London",
           "country": "GB",
@@ -2589,6 +3011,30 @@
             },
             "lastPurchasedAt": "2026-03-02T18:20:00.000Z"
           },
+          "purchaseCycle": {
+            "pattern": "regular",
+            "usualDaysBetweenPurchases": 30,
+            "lastPurchasedOn": "2026-03-02",
+            "expectedNextPurchaseOn": "2026-04-01",
+            "daysSinceLastPurchase": 52,
+            "overdueRatio": 1.73,
+            "cycleStatus": "overdue",
+            "reason": "Usually transacts every 30 days; it's been 52."
+          },
+          "predictedValue": {
+            "status": "predicted",
+            "horizonDays": 365,
+            "transactions": 4.2,
+            "probabilityActive": 0.61,
+            "spend": {
+              "currency": "USD",
+              "value": 289
+            },
+            "lifetimeValue": {
+              "currency": "USD",
+              "value": 702
+            }
+          },
           "dates": {
             "birthday": "1992-03-14"
           },
@@ -2599,7 +3045,8 @@
           },
           "consent": {
             "email": true,
-            "push": false
+            "push": false,
+            "sms": false
           },
           "createdAt": "2026-09-12T08:15:00.000Z",
           "updatedAt": "2026-10-01T09:30:00.000Z",
@@ -2609,7 +3056,12 @@
           },
           "listIds": [
             "0192f3a2-1b3c-7e5d-8a21-4f6a7b8c9d0e"
-          ]
+          ],
+          "recordSource": {
+            "kind": "form",
+            "id": "0192f3a5-7192-7eb3-8a87-af2a3b4c5d6e",
+            "name": "Newsletter sign-up"
+          }
         }
       ],
       "meta": {
@@ -3120,10 +3572,12 @@
             "correlationId": "order-1001",
             "createdAt": "2026-11-17T08:30:00.000Z",
             "sendAt": null,
-            "fallbackFor": null
+            "fallbackFor": null,
+            "copy": null
           }
         ],
-        "skippedChannels": []
+        "skippedChannels": [],
+        "skippedCopies": []
       }
     }
   },
@@ -3139,7 +3593,7 @@
     "csv": false,
     "request": {
       "to": {
-        "email": "amaka@example.com"
+        "email": "olivia@example.com"
       },
       "sensitive": true,
       "data": {
@@ -3163,10 +3617,12 @@
             "correlationId": null,
             "createdAt": "2026-11-17T08:30:00.000Z",
             "sendAt": null,
-            "fallbackFor": null
+            "fallbackFor": null,
+            "copy": null
           }
         ],
-        "skippedChannels": []
+        "skippedChannels": [],
+        "skippedCopies": []
       }
     }
   },
@@ -3209,7 +3665,8 @@
             "correlationId": "delivery-7731",
             "createdAt": "2026-11-17T08:30:00.000Z",
             "sendAt": null,
-            "fallbackFor": null
+            "fallbackFor": null,
+            "copy": null
           },
           {
             "id": "0192f3b0-1a2b-7c3d-8e4f-5a6b7c8d9e0f",
@@ -3218,10 +3675,12 @@
             "correlationId": "delivery-7731",
             "createdAt": "2026-11-17T08:30:00.000Z",
             "sendAt": null,
-            "fallbackFor": null
+            "fallbackFor": null,
+            "copy": null
           }
         ],
-        "skippedChannels": []
+        "skippedChannels": [],
+        "skippedCopies": []
       }
     }
   },
@@ -3269,7 +3728,8 @@
             "correlationId": null,
             "createdAt": "2026-11-17T08:30:00.000Z",
             "sendAt": null,
-            "fallbackFor": null
+            "fallbackFor": null,
+            "copy": null
           },
           {
             "id": "0192f3b0-1a2b-7c3d-8e4f-5a6b7c8d9e0f",
@@ -3278,10 +3738,69 @@
             "correlationId": null,
             "createdAt": "2026-11-17T08:30:00.000Z",
             "sendAt": null,
-            "fallbackFor": "0192f3b0-2b3c-7d4e-9f50-6b7c8d9e0f1a"
+            "fallbackFor": "0192f3b0-2b3c-7d4e-9f50-6b7c8d9e0f1a",
+            "copy": null
           }
         ],
-        "skippedChannels": []
+        "skippedChannels": [],
+        "skippedCopies": []
+      }
+    }
+  },
+  {
+    "operationId": "sendTransactionalMessage",
+    "example": "smsThenEmail",
+    "method": "POST",
+    "path": "/v1/transactional/messages",
+    "pathValues": {},
+    "query": {},
+    "acceptsKey": true,
+    "multipart": false,
+    "csv": false,
+    "request": {
+      "to": {
+        "phone": "+2348031234567"
+      },
+      "sensitive": true,
+      "data": {
+        "code": "482913"
+      },
+      "sms": {
+        "body": "Your Juniper Kitchen code is {{ data.code }}."
+      },
+      "email": {
+        "subject": "Your sign-in code",
+        "from": "Juniper Kitchen <security@juniperkitchen.com>",
+        "html": "<p>Your code is <strong>{{ data.code }}</strong>.</p>"
+      },
+      "fallbackOrder": [
+        "sms",
+        "email"
+      ]
+    },
+    "status": 202,
+    "response": {
+      "data": {
+        "messages": [
+          {
+            "id": "0192f3b0-4d5e-7f60-8a71-8c9d0e1f2a3b",
+            "channel": "sms",
+            "status": "queued",
+            "correlationId": null,
+            "createdAt": "2026-11-17T08:30:00.000Z",
+            "sendAt": null,
+            "fallbackFor": null,
+            "copy": null
+          }
+        ],
+        "skippedChannels": [
+          {
+            "channel": "email",
+            "code": "RECIPIENT_EMAIL_MISSING",
+            "message": "Recipient contact has no email address"
+          }
+        ],
+        "skippedCopies": []
       }
     }
   },
@@ -3317,10 +3836,12 @@
             "correlationId": null,
             "createdAt": "2026-11-17T08:30:00.000Z",
             "sendAt": "2026-11-17T09:00:00.000Z",
-            "fallbackFor": null
+            "fallbackFor": null,
+            "copy": null
           }
         ],
-        "skippedChannels": []
+        "skippedChannels": [],
+        "skippedCopies": []
       }
     }
   },
@@ -3387,10 +3908,12 @@
                 "correlationId": "order-1001",
                 "createdAt": "2026-11-17T08:30:00.000Z",
                 "sendAt": null,
-                "fallbackFor": null
+                "fallbackFor": null,
+                "copy": null
               }
             ],
-            "skippedChannels": []
+            "skippedChannels": [],
+            "skippedCopies": []
           },
           {
             "idempotencyKey": "order-1002-receipt",
@@ -3403,10 +3926,12 @@
                 "correlationId": "order-1002",
                 "createdAt": "2026-11-17T08:30:00.000Z",
                 "sendAt": null,
-                "fallbackFor": null
+                "fallbackFor": null,
+                "copy": null
               }
             ],
-            "skippedChannels": []
+            "skippedChannels": [],
+            "skippedCopies": []
           }
         ]
       }
@@ -3475,10 +4000,12 @@
                 "correlationId": "order-1003",
                 "createdAt": "2026-11-17T08:30:00.000Z",
                 "sendAt": null,
-                "fallbackFor": null
+                "fallbackFor": null,
+                "copy": null
               }
             ],
-            "skippedChannels": []
+            "skippedChannels": [],
+            "skippedCopies": []
           },
           {
             "idempotencyKey": "order-1004-receipt",
@@ -3510,6 +4037,8 @@
     "status": 200,
     "response": {
       "data": {
+        "copy": null,
+        "language": null,
         "id": "0192f3b0-1a2b-7c3d-8e4f-5a6b7c8d9e0f",
         "messageType": "transactional",
         "channel": "email",
@@ -3520,7 +4049,9 @@
         "contact": {
           "id": "0192f3a1-7c2e-7d4b-9a10-3e5f6a7b8c9d",
           "externalId": "customer-4821",
-          "email": "amaka@example.com"
+          "email": "olivia@example.com",
+          "firstName": "Olivia",
+          "lastName": "Bennett"
         },
         "recipientEmail": null,
         "simulated": false,
@@ -3534,6 +4065,8 @@
         "clickedByMachine": false,
         "complainedAt": null,
         "bounce": null,
+        "openTracked": null,
+        "clickTracked": null,
         "failure": null,
         "skip": {
           "occurredAt": "2026-10-01T09:45:00.000Z",
@@ -4331,8 +4864,8 @@
     "response": {
       "data": {
         "subject": "New this month at Acme Shop",
-        "html": "<!doctype html><html><body><h1>Autumn arrivals</h1><p>Hi Amaka, the new range is in.</p></body></html>",
-        "text": "Autumn arrivals\n\nHi Amaka, the new range is in.\n\nShop now: https://acme-shop.com"
+        "html": "<!doctype html><html><body><h1>Autumn arrivals</h1><p>Hi Olivia, the new range is in.</p></body></html>",
+        "text": "Autumn arrivals\n\nHi Olivia, the new range is in.\n\nShop now: https://acme-shop.com"
       }
     }
   },
@@ -4734,7 +5267,7 @@
           }
         },
         {
-          "email": "sam@example.com",
+          "email": "olivia@example.com",
           "data": {
             "item": "Chef knife",
             "price": "$54.00"
@@ -5316,6 +5849,11 @@
           }
         ],
         "revenueWithheld": false,
+        "convertedRevenue": {
+          "currency": "USD",
+          "value": 2870.5,
+          "currenciesWithoutRate": []
+        },
         "email": {
           "queued": 0,
           "sending": 0,
@@ -5329,6 +5867,8 @@
           "openedByMachine": 412,
           "clicked": 341,
           "clickedByMachine": 29,
+          "openUntracked": 85,
+          "clickUntracked": 85,
           "unsubscribed": 6,
           "simulated": 0,
           "total": 2455,
@@ -5343,6 +5883,26 @@
             "complained": 2
           }
         },
+        "emailByLanguage": [
+          {
+            "language": null,
+            "sent": 2080,
+            "delivered": 2037,
+            "bounced": 33,
+            "opened": 961,
+            "clicked": 290,
+            "unsubscribed": 5
+          },
+          {
+            "language": "fr",
+            "sent": 360,
+            "delivered": 354,
+            "bounced": 5,
+            "opened": 169,
+            "clicked": 51,
+            "unsubscribed": 1
+          }
+        ],
         "deliverabilityHealth": {
           "band": "healthy",
           "limits": {
@@ -5363,6 +5923,7 @@
           "minimumFeedbackCoverage": 0.95
         },
         "push": null,
+        "sms": null,
         "skippedByReason": {
           "message_limit": 12
         },
@@ -5399,6 +5960,8 @@
             "openedByMachine": 0,
             "clicked": 151,
             "clickedByMachine": 12,
+            "openUntracked": 0,
+            "clickUntracked": 0,
             "bounced": 18,
             "complained": 1,
             "unsubscribed": 2
@@ -5411,6 +5974,8 @@
             "openedByMachine": 322,
             "clicked": 38,
             "clickedByMachine": 2,
+            "openUntracked": 0,
+            "clickUntracked": 0,
             "bounced": 5,
             "complained": 0,
             "unsubscribed": 1
@@ -5490,13 +6055,26 @@
           "url": "https://acme-shop.com",
           "uniqueClicks": 341,
           "totalClicks": 412,
-          "machineClicks": 29
+          "machineClicks": 29,
+          "positions": [
+            {
+              "position": 0,
+              "uniqueClicks": 96,
+              "totalClicks": 104
+            },
+            {
+              "position": 3,
+              "uniqueClicks": 262,
+              "totalClicks": 308
+            }
+          ]
         },
         {
           "url": "https://acme-shop.com/autumn",
           "uniqueClicks": 0,
           "totalClicks": 0,
-          "machineClicks": 0
+          "machineClicks": 0,
+          "positions": []
         }
       ]
     }
@@ -5689,6 +6267,7 @@
         },
         "utm": null,
         "maxEntries": null,
+        "minHoursBetweenSends": null,
         "enrolledCount": 0,
         "activeCount": 0,
         "status": "draft",
@@ -5783,6 +6362,7 @@
         },
         "utm": null,
         "maxEntries": null,
+        "minHoursBetweenSends": null,
         "enrolledCount": 128,
         "activeCount": 12,
         "status": "active",
@@ -5880,6 +6460,7 @@
         },
         "utm": null,
         "maxEntries": null,
+        "minHoursBetweenSends": null,
         "enrolledCount": 0,
         "activeCount": 0,
         "status": "draft",
@@ -6030,6 +6611,7 @@
         },
         "utm": null,
         "maxEntries": null,
+        "minHoursBetweenSends": null,
         "enrolledCount": 128,
         "activeCount": 12,
         "status": "active",
@@ -6124,6 +6706,7 @@
         },
         "utm": null,
         "maxEntries": null,
+        "minHoursBetweenSends": null,
         "enrolledCount": 128,
         "activeCount": 12,
         "status": "paused",
@@ -6218,6 +6801,7 @@
         },
         "utm": null,
         "maxEntries": null,
+        "minHoursBetweenSends": null,
         "enrolledCount": 128,
         "activeCount": 0,
         "status": "ended",
@@ -6319,6 +6903,7 @@
         },
         "utm": null,
         "maxEntries": null,
+        "minHoursBetweenSends": null,
         "enrolledCount": 0,
         "activeCount": 0,
         "status": "draft",
@@ -6368,6 +6953,8 @@
           "openedByMachine": 38,
           "clicked": 29,
           "clickedByMachine": 3,
+          "openUntracked": 0,
+          "clickUntracked": 0,
           "unsubscribed": 1,
           "simulated": 0
         },
@@ -6380,6 +6967,18 @@
           "sent": 0,
           "opened": 0,
           "clicked": 0
+        },
+        "sms": {
+          "created": 0,
+          "queued": 0,
+          "sending": 0,
+          "failed": 0,
+          "skipped": 0,
+          "sent": 0,
+          "delivered": 0,
+          "bounced": 0,
+          "replied": 0,
+          "unsubscribed": 0
         },
         "messages": {
           "failed": 2,
@@ -6399,6 +6998,7 @@
             "revenueWithheld": false
           }
         ],
+        "recovery": null,
         "history": {
           "from": "2026-09-26T00:00:00.000Z",
           "to": "2026-10-03T00:00:00.000Z",
@@ -6486,6 +7086,8 @@
               "openedByMachine": 18,
               "clicked": 19,
               "clickedByMachine": 2,
+              "openUntracked": 0,
+              "clickUntracked": 0,
               "unsubscribed": 1,
               "simulated": 0
             },
@@ -6797,6 +7399,36 @@
     }
   },
   {
+    "operationId": "listConversionGoalMetrics",
+    "example": "goalTable",
+    "method": "GET",
+    "path": "/v1/conversion-goals/metrics",
+    "pathValues": {},
+    "query": {},
+    "acceptsKey": false,
+    "multipart": false,
+    "csv": false,
+    "request": null,
+    "status": 200,
+    "response": {
+      "data": [
+        {
+          "conversionGoalId": "0192f3d0-7a1b-7c2d-8e3f-4a5b6c7d8e9f",
+          "conversions": 41,
+          "convertedContacts": 38,
+          "reachedContacts": 1180,
+          "conversionRate": 0.03220338983050847,
+          "revenue": {
+            "currency": "USD",
+            "value": 2050
+          },
+          "conversionsWithoutValue": 0,
+          "revenueWithheld": false
+        }
+      ]
+    }
+  },
+  {
     "operationId": "listTemplates",
     "example": "templates",
     "method": "GET",
@@ -6861,6 +7493,7 @@
         "id": "01a19ecb-7c2d-7e31-9f40-5b6a7c8d9e0f",
         "name": "Monthly newsletter",
         "plainTextOverride": null,
+        "translations": null,
         "transactionalDefaults": {
           "subject": null,
           "previewText": null,
@@ -6996,6 +7629,7 @@
         },
         "language": "en",
         "plainTextOverride": null,
+        "translations": null,
         "transactionalDefaults": {
           "subject": "Welcome to Acme Shop",
           "previewText": "Your first order ships free",
@@ -7131,6 +7765,7 @@
         },
         "language": "en",
         "plainTextOverride": null,
+        "translations": null,
         "transactionalDefaults": {
           "subject": "Welcome to Acme Shop",
           "previewText": "Your first order ships free",
@@ -7214,6 +7849,7 @@
         },
         "language": "en",
         "plainTextOverride": null,
+        "translations": null,
         "transactionalDefaults": {
           "subject": "Welcome to Acme Shop",
           "previewText": "Your first order ships free",
@@ -7302,6 +7938,7 @@
         },
         "language": "en",
         "plainTextOverride": null,
+        "translations": null,
         "transactionalDefaults": {
           "subject": "Welcome to Acme Shop, {{ contact.firstName }}",
           "previewText": "Your first order ships free",
@@ -7374,6 +8011,8 @@
             "id": "welcome",
             "name": "Welcome",
             "description": "A short welcome with one call to action.",
+            "subject": "Welcome to {{ org.name }}: three steps to get started",
+            "previewText": "Set up your profile, bring in your work and invite a teammate. Stuck? Just reply to this email.",
             "categories": [
               "onboarding"
             ],
@@ -7443,8 +8082,8 @@
       "data": {
         "version": 1,
         "subject": "Welcome to Acme Shop",
-        "html": "<!doctype html><html><body><h1>Welcome to Acme Shop</h1><p>Hi Amaka, thanks for joining. Your first order ships free.</p></body></html>",
-        "text": "Welcome to Acme Shop\n\nHi Amaka, thanks for joining. Your first order ships free.\n\nStart shopping: https://acme-shop.com",
+        "html": "<!doctype html><html><body><h1>Welcome to Acme Shop</h1><p>Hi Olivia, thanks for joining. Your first order ships free.</p></body></html>",
+        "text": "Welcome to Acme Shop\n\nHi Olivia, thanks for joining. Your first order ships free.\n\nStart shopping: https://acme-shop.com",
         "sizeBytes": 2048,
         "warnings": []
       }
@@ -7470,8 +8109,8 @@
       "data": {
         "version": null,
         "subject": "Welcome to Acme Shop",
-        "html": "<!doctype html><html><body><h1>Welcome to Acme Shop</h1><p>Hi Amaka, thanks for joining. Your first order ships free.</p></body></html>",
-        "text": "Welcome to Acme Shop\n\nHi Amaka, thanks for joining. Your first order ships free.\n\nStart shopping: https://acme-shop.com",
+        "html": "<!doctype html><html><body><h1>Welcome to Acme Shop</h1><p>Hi Olivia, thanks for joining. Your first order ships free.</p></body></html>",
+        "text": "Welcome to Acme Shop\n\nHi Olivia, thanks for joining. Your first order ships free.\n\nStart shopping: https://acme-shop.com",
         "sizeBytes": 2048,
         "warnings": []
       }
@@ -7538,8 +8177,8 @@
     "status": 200,
     "response": {
       "data": {
-        "html": "<!doctype html><html><body><h1>Welcome to Acme Shop</h1><p>Hi Amaka, thanks for joining. Your first order ships free.</p></body></html>",
-        "text": "Welcome to Acme Shop\n\nHi Amaka, thanks for joining. Your first order ships free.\n\nStart shopping: https://acme-shop.com",
+        "html": "<!doctype html><html><body><h1>Welcome to Acme Shop</h1><p>Hi Olivia, thanks for joining. Your first order ships free.</p></body></html>",
+        "text": "Welcome to Acme Shop\n\nHi Olivia, thanks for joining. Your first order ships free.\n\nStart shopping: https://acme-shop.com",
         "subject": "Welcome to Acme Shop",
         "sizeBytes": 2048,
         "warnings": []
@@ -7707,6 +8346,7 @@
         },
         "language": "en",
         "plainTextOverride": null,
+        "translations": null,
         "transactionalDefaults": {
           "subject": "Welcome to Acme Shop",
           "previewText": "Your first order ships free",
@@ -7822,6 +8462,7 @@
         },
         "language": "en",
         "plainTextOverride": null,
+        "translations": null,
         "transactionalDefaults": {
           "subject": "Welcome to Acme Shop",
           "previewText": "Your first order ships free",
@@ -7939,6 +8580,7 @@
         },
         "language": "en",
         "plainTextOverride": null,
+        "translations": null,
         "transactionalDefaults": {
           "subject": "Welcome to Acme Shop",
           "previewText": "Your first order ships free",
@@ -8024,6 +8666,7 @@
         },
         "language": "en",
         "plainTextOverride": null,
+        "translations": null,
         "transactionalDefaults": {
           "subject": "Welcome to Acme Shop",
           "previewText": "Your first order ships free",
@@ -8856,8 +9499,8 @@
     "csv": false,
     "request": {
       "fields": {
-        "email": "amaka@example.com",
-        "firstName": "Amaka"
+        "email": "olivia@example.com",
+        "firstName": "Olivia"
       }
     },
     "status": 202,
@@ -8883,8 +9526,8 @@
           "id": "0192f3e2-3c4d-7e5f-8a61-7c8d9e0f1a2b",
           "formId": "0192f3e1-2b3c-7d4e-9f50-6b7c8d9e0f1a",
           "contactId": "0192f3a1-7c2e-7d4b-9a10-3e5f6a7b8c9d",
-          "contactEmail": "amaka@example.com",
-          "contactName": "Amaka Obi",
+          "contactEmail": "olivia@example.com",
+          "contactName": "Olivia Bennett",
           "outcome": "created",
           "location": "website-footer",
           "trafficSource": "instagram",
@@ -9322,12 +9965,16 @@
           },
           "journey": null,
           "template": null,
+          "copy": null,
+          "language": null,
           "contact": {
             "id": "0192f3a1-7c2e-7d4b-9a10-3e5f6a7b8c9d",
             "externalId": "customer-4821",
-            "email": "amaka@example.com"
+            "email": "olivia@example.com",
+            "firstName": "Olivia",
+            "lastName": "Bennett"
           },
-          "recipientEmail": "amaka@example.com",
+          "recipientEmail": "olivia@example.com",
           "simulated": false,
           "correlationId": null,
           "sendAt": null,
@@ -9339,6 +9986,8 @@
           "clickedByMachine": false,
           "complainedAt": null,
           "bounce": null,
+          "openTracked": true,
+          "clickTracked": true,
           "failure": null,
           "skip": null,
           "createdAt": "2026-10-01T09:30:58.000Z"
@@ -9354,12 +10003,16 @@
             "id": "0192f3f2-3c4d-7e5f-8061-7c8d9e0f1a2b",
             "version": 3
           },
+          "copy": null,
+          "language": null,
           "contact": {
             "id": "0192f3a1-7c2e-7d4b-9a10-3e5f6a7b8c9d",
             "externalId": "customer-4821",
-            "email": "amaka@example.com"
+            "email": "olivia@example.com",
+            "firstName": "Olivia",
+            "lastName": "Bennett"
           },
-          "recipientEmail": "amaka@example.com",
+          "recipientEmail": "olivia@example.com",
           "simulated": false,
           "correlationId": "order-1001",
           "sendAt": null,
@@ -9375,6 +10028,8 @@
             "type": "mailbox_not_found",
             "detail": "smtp; 550 5.1.1 user unknown"
           },
+          "openTracked": true,
+          "clickTracked": true,
           "failure": null,
           "skip": null,
           "createdAt": "2026-10-01T09:30:58.000Z"
@@ -9414,12 +10069,16 @@
         },
         "journey": null,
         "template": null,
+        "copy": null,
+        "language": null,
         "contact": {
           "id": "0192f3a1-7c2e-7d4b-9a10-3e5f6a7b8c9d",
           "externalId": "customer-4821",
-          "email": "amaka@example.com"
+          "email": "olivia@example.com",
+          "firstName": "Olivia",
+          "lastName": "Bennett"
         },
-        "recipientEmail": "amaka@example.com",
+        "recipientEmail": "olivia@example.com",
         "simulated": false,
         "correlationId": null,
         "sendAt": null,
@@ -9431,6 +10090,8 @@
         "clickedByMachine": false,
         "complainedAt": null,
         "bounce": null,
+        "openTracked": true,
+        "clickTracked": true,
         "failure": null,
         "skip": null,
         "createdAt": "2026-10-01T09:30:58.000Z"
@@ -9462,7 +10123,8 @@
           "from": "Acme Shop <orders@mail.acme-shop.com>",
           "replyTo": "support@acme-shop.com"
         },
-        "push": null
+        "push": null,
+        "sms": null
       }
     }
   },
@@ -9589,7 +10251,7 @@
     "csv": true,
     "request": null,
     "status": 200,
-    "response": "id,messageType,channel,status,campaignId,campaignName,journeyId,journeyName,journeyEnrollmentId,stepId,templateId,templateVersion,contactId,recipientEmail,simulated,correlationId,sendAt,sentAt,deliveredAt,openedAt,clickedAt,complainedAt,bounceOccurredAt,bounceType,bounceDetail,failureOccurredAt,failureReason,skipOccurredAt,skipReason,createdAt\r\n\"0192f3b0-1a2b-7c3d-8e4f-5a6b7c8d9e0f\",\"marketing\",\"email\",\"delivered\",\"0192f3d3-5e6f-7071-8c83-9e0f1a2b3c4d\",\"October newsletter\",\"\",\"\",\"\",\"\",\"\",\"\",\"0192f3a1-7c2e-7d4b-9a10-3e5f6a7b8c9d\",\"amaka@example.com\",\"false\",\"\",\"\",\"2026-10-01T09:31:00.000Z\",\"2026-10-01T09:31:04.000Z\",\"2026-10-01T10:02:00.000Z\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"2026-10-01T09:30:58.000Z\"\r\n\"0192f3b0-4d5e-7f60-8b72-8d9e0f1a2b3c\",\"transactional\",\"email\",\"bounced\",\"\",\"\",\"\",\"\",\"\",\"\",\"0192f3f2-3c4d-7e5f-8061-7c8d9e0f1a2b\",\"3\",\"0192f3a1-7c2e-7d4b-9a10-3e5f6a7b8c9d\",\"amaka@example.com\",\"false\",\"order-1001\",\"\",\"2026-10-01T09:31:00.000Z\",\"\",\"\",\"\",\"\",\"2026-10-01T09:31:05.000Z\",\"mailbox_not_found\",\"smtp; 550 5.1.1 user unknown\",\"\",\"\",\"\",\"\",\"2026-10-01T09:30:58.000Z\"\r\n"
+    "response": "id,messageType,channel,status,campaignId,campaignName,journeyId,journeyName,journeyEnrollmentId,stepId,templateId,templateVersion,copyKind,copyOf,language,contactId,recipientEmail,recipientPhone,smsSenderId,smsSegments,simulated,correlationId,sendAt,sentAt,deliveredAt,openedAt,clickedAt,complainedAt,bounceOccurredAt,bounceType,bounceDetail,failureOccurredAt,failureReason,skipOccurredAt,skipReason,smsRepliedAt,providerErrorCode,createdAt\r\n\"0192f3b0-1a2b-7c3d-8e4f-5a6b7c8d9e0f\",\"marketing\",\"email\",\"delivered\",\"0192f3d3-5e6f-7071-8c83-9e0f1a2b3c4d\",\"October newsletter\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"0192f3a1-7c2e-7d4b-9a10-3e5f6a7b8c9d\",\"olivia@example.com\",\"\",\"\",\"\",\"false\",\"\",\"\",\"2026-10-01T09:31:00.000Z\",\"2026-10-01T09:31:04.000Z\",\"2026-10-01T10:02:00.000Z\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"2026-10-01T09:30:58.000Z\"\r\n\"0192f3b0-4d5e-7f60-8b72-8d9e0f1a2b3c\",\"transactional\",\"email\",\"bounced\",\"\",\"\",\"\",\"\",\"\",\"\",\"0192f3f2-3c4d-7e5f-8061-7c8d9e0f1a2b\",\"3\",\"\",\"\",\"\",\"0192f3a1-7c2e-7d4b-9a10-3e5f6a7b8c9d\",\"olivia@example.com\",\"\",\"\",\"\",\"false\",\"order-1001\",\"\",\"2026-10-01T09:31:00.000Z\",\"\",\"\",\"\",\"\",\"2026-10-01T09:31:05.000Z\",\"mailbox_not_found\",\"smtp; 550 5.1.1 user unknown\",\"\",\"\",\"\",\"\",\"\",\"\",\"2026-10-01T09:30:58.000Z\"\r\n"
   },
   {
     "operationId": "listSuppressions",
@@ -9749,6 +10411,10 @@
             },
             "bimi": null
           },
+          "review": {
+            "status": "approved",
+            "declineReason": null
+          },
           "createdAt": "2026-10-01T09:30:00.000Z",
           "updatedAt": "2026-10-01T09:45:00.000Z"
         }
@@ -9818,6 +10484,10 @@
           "dmarc": null,
           "bimi": null
         },
+        "review": {
+          "status": "not_requested",
+          "declineReason": null
+        },
         "createdAt": "2026-10-01T09:30:00.000Z",
         "updatedAt": "2026-10-01T09:30:00.000Z"
       }
@@ -9879,6 +10549,10 @@
           "mailFrom": "pending",
           "dmarc": null,
           "bimi": null
+        },
+        "review": {
+          "status": "not_requested",
+          "declineReason": null
         },
         "createdAt": "2026-10-01T09:30:00.000Z",
         "updatedAt": "2026-10-01T09:45:00.000Z"
@@ -9963,6 +10637,10 @@
           },
           "bimi": null
         },
+        "review": {
+          "status": "approved",
+          "declineReason": null
+        },
         "createdAt": "2026-10-01T09:30:00.000Z",
         "updatedAt": "2026-10-01T09:45:00.000Z"
       }
@@ -10006,6 +10684,53 @@
         ],
         "defaultSender": true,
         "hasMore": false
+      }
+    }
+  },
+  {
+    "operationId": "requestSendingDomainReview",
+    "example": "noBody",
+    "method": "POST",
+    "path": "/v1/sending-domains/{id}/review",
+    "pathValues": {
+      "id": "0192f3a1-7c2e-7d4b-9a10-3e5f6a7b8c9d"
+    },
+    "query": {},
+    "acceptsKey": true,
+    "multipart": false,
+    "csv": false,
+    "request": null,
+    "status": 200,
+    "response": {
+      "data": {
+        "id": "0192f3a1-7c2e-7d4b-9a10-3e5f6a7b8c9d",
+        "domain": "x",
+        "status": "pending",
+        "failureReason": "x",
+        "lastCheckedAt": "2026-10-01T12:00:00Z",
+        "dnsRecords": [],
+        "checks": {
+          "ownership": "pending",
+          "dkim": "pending",
+          "mailFrom": "pending",
+          "dmarc": {
+            "status": "valid",
+            "policy": "none",
+            "policyDomain": "x",
+            "inherited": false
+          },
+          "bimi": {
+            "status": "present",
+            "logoUrl": "x",
+            "certificateUrl": "x"
+          }
+        },
+        "review": {
+          "status": "not_requested",
+          "declineReason": "x"
+        },
+        "createdAt": "2026-10-01T12:00:00Z",
+        "updatedAt": "2026-10-01T12:00:00Z"
       }
     }
   },
@@ -10071,6 +10796,7 @@
                 "bundleId": "com.acme-shop.app"
               },
               "credentialRefusal": null,
+              "sourceId": "0192f3a0-1b2c-7d3e-8f4a-5b6c7d8e9f01",
               "vapidPublicKey": null,
               "createdAt": "2026-09-20T10:00:00.000Z",
               "installationCount": 1520,
@@ -10084,6 +10810,7 @@
               "ready": true,
               "credential": null,
               "credentialRefusal": null,
+              "sourceId": "0192f3a0-2c3d-7e4f-9a5b-6c7d8e9f0a12",
               "vapidPublicKey": "BEl62iUYgUivxIkv69yViEuiBIa-Ib9-SkvMeAtA3LFgDzkrxZJjSgSnfckjBJuBkr3qBUYIHBQFLXYp5Nksh8U",
               "createdAt": "2026-09-21T10:00:00.000Z",
               "installationCount": 320,
@@ -10104,6 +10831,142 @@
     }
   },
   {
+    "operationId": "listSmsConnections",
+    "example": "noBody",
+    "method": "GET",
+    "path": "/v1/sms-connections",
+    "pathValues": {},
+    "query": {},
+    "acceptsKey": false,
+    "multipart": false,
+    "csv": false,
+    "request": null,
+    "status": 200,
+    "response": {
+      "data": []
+    }
+  },
+  {
+    "operationId": "getSmsConnection",
+    "example": "noBody",
+    "method": "GET",
+    "path": "/v1/sms-connections/{id}",
+    "pathValues": {
+      "id": "0192f3a1-7c2e-7d4b-9a10-3e5f6a7b8c9d"
+    },
+    "query": {},
+    "acceptsKey": false,
+    "multipart": false,
+    "csv": false,
+    "request": null,
+    "status": 200,
+    "response": {
+      "data": {
+        "id": "0192f3a1-7c2e-7d4b-9a10-3e5f6a7b8c9d",
+        "provider": "twilio",
+        "name": "x",
+        "signingSecretSet": false,
+        "blocked": {
+          "reason": "credentials_refused",
+          "since": "2026-10-01T12:00:00Z"
+        },
+        "callbackUrls": {},
+        "createdAt": "2026-10-01T12:00:00Z",
+        "updatedAt": "2026-10-01T12:00:00Z"
+      }
+    }
+  },
+  {
+    "operationId": "listSmsSenders",
+    "example": "noBody",
+    "method": "GET",
+    "path": "/v1/sms-senders",
+    "pathValues": {},
+    "query": {},
+    "acceptsKey": false,
+    "multipart": false,
+    "csv": false,
+    "request": null,
+    "status": 200,
+    "response": {
+      "data": []
+    }
+  },
+  {
+    "operationId": "getSmsSender",
+    "example": "noBody",
+    "method": "GET",
+    "path": "/v1/sms-senders/{id}",
+    "pathValues": {
+      "id": "0192f3a1-7c2e-7d4b-9a10-3e5f6a7b8c9d"
+    },
+    "query": {},
+    "acceptsKey": false,
+    "multipart": false,
+    "csv": false,
+    "request": null,
+    "status": 200,
+    "response": {
+      "data": {
+        "id": "0192f3a1-7c2e-7d4b-9a10-3e5f6a7b8c9d",
+        "connectionId": "0192f3a1-7c2e-7d4b-9a10-3e5f6a7b8c9d",
+        "provider": "twilio",
+        "kind": "long_code",
+        "providerResourceId": "x",
+        "providerName": "x",
+        "name": "x",
+        "source": "discovered",
+        "hidden": false,
+        "available": false,
+        "unlistedSince": "2026-10-01T12:00:00Z",
+        "acceptsReplies": false,
+        "actsOnStop": false,
+        "inboundReceivedAt": "2026-10-01T12:00:00Z",
+        "createdAt": "2026-10-01T12:00:00Z"
+      }
+    }
+  },
+  {
+    "operationId": "listSmsSenderGroups",
+    "example": "noBody",
+    "method": "GET",
+    "path": "/v1/sms-sender-groups",
+    "pathValues": {},
+    "query": {},
+    "acceptsKey": false,
+    "multipart": false,
+    "csv": false,
+    "request": null,
+    "status": 200,
+    "response": {
+      "data": []
+    }
+  },
+  {
+    "operationId": "getSmsSenderGroup",
+    "example": "noBody",
+    "method": "GET",
+    "path": "/v1/sms-sender-groups/{id}",
+    "pathValues": {
+      "id": "0192f3a1-7c2e-7d4b-9a10-3e5f6a7b8c9d"
+    },
+    "query": {},
+    "acceptsKey": false,
+    "multipart": false,
+    "csv": false,
+    "request": null,
+    "status": 200,
+    "response": {
+      "data": {
+        "id": "0192f3a1-7c2e-7d4b-9a10-3e5f6a7b8c9d",
+        "name": "x",
+        "members": [],
+        "actsOnStop": false,
+        "createdAt": "2026-10-01T12:00:00Z"
+      }
+    }
+  },
+  {
     "operationId": "listWebhooks",
     "example": "webhooks",
     "method": "GET",
@@ -10119,6 +10982,8 @@
       "data": [
         {
           "id": "0192f3f1-2b3c-7d4e-9f50-6b7c8d9e0f1a",
+          "name": "Acme Shop receiver",
+          "destinationId": "0192f3f0-1a2b-7c3d-8e4f-5a6b7c8d9e0f",
           "url": "https://hooks.acme-shop.com/kirora",
           "events": [
             "contact.created",
@@ -10149,6 +11014,7 @@
     "multipart": false,
     "csv": false,
     "request": {
+      "name": "Acme Shop receiver",
       "url": "https://hooks.acme-shop.com/kirora",
       "events": [
         "contact.created",
@@ -10159,6 +11025,8 @@
     "response": {
       "data": {
         "id": "0192f3f1-2b3c-7d4e-9f50-6b7c8d9e0f1a",
+        "name": "Acme Shop receiver",
+        "destinationId": "0192f3f0-1a2b-7c3d-8e4f-5a6b7c8d9e0f",
         "url": "https://hooks.acme-shop.com/kirora",
         "events": [
           "contact.created",
@@ -10189,6 +11057,8 @@
     "response": {
       "data": {
         "id": "0192f3f1-2b3c-7d4e-9f50-6b7c8d9e0f1a",
+        "name": "Acme Shop receiver",
+        "destinationId": "0192f3f0-1a2b-7c3d-8e4f-5a6b7c8d9e0f",
         "url": "https://hooks.acme-shop.com/kirora",
         "events": [
           "contact.created",
@@ -10220,6 +11090,8 @@
     "response": {
       "data": {
         "id": "0192f3f1-2b3c-7d4e-9f50-6b7c8d9e0f1a",
+        "name": "Acme Shop receiver",
+        "destinationId": "0192f3f0-1a2b-7c3d-8e4f-5a6b7c8d9e0f",
         "url": "https://hooks.acme-shop.com/kirora",
         "events": [
           "contact.created",
@@ -10250,7 +11122,7 @@
   },
   {
     "operationId": "testWebhook",
-    "example": "test",
+    "example": "delivered",
     "method": "POST",
     "path": "/v1/webhooks/{id}/test",
     "pathValues": {
@@ -10261,22 +11133,38 @@
     "multipart": false,
     "csv": false,
     "request": null,
-    "status": 202,
+    "status": 200,
     "response": {
       "data": {
-        "id": "0192f3f2-3c4d-7e5f-8a61-7c8d9e0f1a2b",
-        "webhookId": "0192f3f1-2b3c-7d4e-9f50-6b7c8d9e0f1a",
-        "eventId": "0192f3f3-4d5e-7f60-9b72-8d9e0f1a2b3c",
-        "eventType": "webhook.test",
-        "attempt": 1,
-        "status": "pending",
-        "nextAttemptAt": "2026-10-02T14:05:00.000Z",
-        "responseStatus": null,
-        "failureReason": null,
-        "requestBody": "{\"eventId\":\"01a0f2cf-4444-7555-8666-777788889999\",\"eventType\":\"webhook.test\",\"occurredAt\":\"2026-09-30T09:00:00.000Z\",\"data\":{\"webhookId\":\"01a0f2ce-eeee-7fff-8000-111122223333\"}}",
-        "responseBody": null,
-        "createdAt": "2026-10-02T14:05:00.000Z",
-        "deliveredAt": null
+        "delivered": true,
+        "statusCode": 200,
+        "responseBody": "",
+        "durationMs": 142,
+        "error": null
+      }
+    }
+  },
+  {
+    "operationId": "testWebhook",
+    "example": "refused",
+    "method": "POST",
+    "path": "/v1/webhooks/{id}/test",
+    "pathValues": {
+      "id": "0192f3a1-7c2e-7d4b-9a10-3e5f6a7b8c9d"
+    },
+    "query": {},
+    "acceptsKey": true,
+    "multipart": false,
+    "csv": false,
+    "request": null,
+    "status": 200,
+    "response": {
+      "data": {
+        "delivered": false,
+        "statusCode": 401,
+        "responseBody": "Invalid signature",
+        "durationMs": 87,
+        "error": "HTTP 401"
       }
     }
   },
@@ -10297,6 +11185,8 @@
     "response": {
       "data": {
         "id": "0192f3f1-2b3c-7d4e-9f50-6b7c8d9e0f1a",
+        "name": "Acme Shop receiver",
+        "destinationId": "0192f3f0-1a2b-7c3d-8e4f-5a6b7c8d9e0f",
         "url": "https://hooks.acme-shop.com/kirora",
         "events": [
           "contact.created",
@@ -10372,7 +11262,7 @@
           "nextAttemptAt": null,
           "responseStatus": 503,
           "failureReason": "HTTP 503",
-          "requestBody": "{\"eventId\":\"01a0f2cf-4444-7555-8666-777788889999\",\"eventType\":\"contact.unsubscribed\",\"occurredAt\":\"2026-10-01T09:30:00.000Z\",\"data\":{\"contact\":{\"id\":\"0192f3a1-7c2e-7d4b-9a10-3e5f6a7b8c9d\",\"externalId\":\"customer-4821\",\"email\":\"amaka@example.com\",\"firstName\":\"Amaka\",\"lastName\":\"Obi\",\"phone\":\"+447700900123\",\"timezone\":\"Europe/London\",\"country\":\"GB\",\"locale\":\"en-NG\",\"rfm\":{\"group\":\"loyal\",\"recency\":3,\"frequency\":4,\"monetary\":5,\"purchaseCount\":6,\"totalSpent\":{\"currency\":\"USD\",\"value\":412.5},\"lastPurchasedAt\":\"2026-03-02T18:20:00.000Z\"},\"dates\":{\"birthday\":\"1992-03-14\"},\"attributes\":{\"plan\":\"pro\",\"favourite_spice\":\"smoked paprika\",\"orders\":3},\"consent\":{\"email\":false,\"push\":false},\"createdAt\":\"2026-09-12T08:15:00.000Z\",\"updatedAt\":\"2026-10-01T09:30:00.000Z\"},\"channel\":\"email\",\"messageId\":\"0192f3b0-1a2b-7c3d-8e4f-5a6b7c8d9e0f\",\"campaignId\":\"0192f3d3-5e6f-7071-8c83-9e0f1a2b3c4d\",\"topicId\":null}}",
+          "requestBody": "{\"eventId\":\"01a0f2cf-4444-7555-8666-777788889999\",\"eventType\":\"contact.unsubscribed\",\"occurredAt\":\"2026-10-01T09:30:00.000Z\",\"data\":{\"contact\":{\"id\":\"0192f3a1-7c2e-7d4b-9a10-3e5f6a7b8c9d\",\"externalId\":\"customer-4821\",\"email\":\"olivia@example.com\",\"firstName\":\"Olivia\",\"lastName\":\"Bennett\",\"phone\":\"+447700900123\",\"timezone\":\"Europe/London\",\"country\":\"GB\",\"locale\":\"en-NG\",\"rfm\":{\"group\":\"loyal\",\"recency\":3,\"frequency\":4,\"monetary\":5,\"purchaseCount\":6,\"totalSpent\":{\"currency\":\"USD\",\"value\":412.5},\"lastPurchasedAt\":\"2026-03-02T18:20:00.000Z\"},\"purchaseCycle\":{\"pattern\":\"regular\",\"usualDaysBetweenPurchases\":30,\"lastPurchasedOn\":\"2026-03-02\",\"expectedNextPurchaseOn\":\"2026-04-01\",\"daysSinceLastPurchase\":52,\"overdueRatio\":1.73,\"cycleStatus\":\"overdue\",\"reason\":\"Usually transacts every 30 days; it's been 52.\"},\"predictedValue\":{\"status\":\"predicted\",\"horizonDays\":365,\"transactions\":4.2,\"probabilityActive\":0.61,\"spend\":{\"currency\":\"USD\",\"value\":289},\"lifetimeValue\":{\"currency\":\"USD\",\"value\":702}},\"dates\":{\"birthday\":\"1992-03-14\"},\"attributes\":{\"plan\":\"pro\",\"favourite_spice\":\"smoked paprika\",\"orders\":3},\"consent\":{\"email\":false,\"push\":false,\"sms\":false},\"createdAt\":\"2026-09-12T08:15:00.000Z\",\"updatedAt\":\"2026-10-01T09:30:00.000Z\"},\"channel\":\"email\",\"messageId\":\"0192f3b0-1a2b-7c3d-8e4f-5a6b7c8d9e0f\",\"campaignId\":\"0192f3d3-5e6f-7071-8c83-9e0f1a2b3c4d\",\"topicId\":null}}",
           "responseBody": "Service Unavailable",
           "createdAt": "2026-10-02T14:05:00.000Z",
           "deliveredAt": null
@@ -10443,7 +11333,7 @@
         "nextAttemptAt": "2026-10-02T14:05:00.000Z",
         "responseStatus": 503,
         "failureReason": null,
-        "requestBody": "{\"eventId\":\"01a0f2cf-4444-7555-8666-777788889999\",\"eventType\":\"contact.unsubscribed\",\"occurredAt\":\"2026-10-01T09:30:00.000Z\",\"data\":{\"contact\":{\"id\":\"0192f3a1-7c2e-7d4b-9a10-3e5f6a7b8c9d\",\"externalId\":\"customer-4821\",\"email\":\"amaka@example.com\",\"firstName\":\"Amaka\",\"lastName\":\"Obi\",\"phone\":\"+447700900123\",\"timezone\":\"Europe/London\",\"country\":\"GB\",\"locale\":\"en-NG\",\"rfm\":{\"group\":\"loyal\",\"recency\":3,\"frequency\":4,\"monetary\":5,\"purchaseCount\":6,\"totalSpent\":{\"currency\":\"USD\",\"value\":412.5},\"lastPurchasedAt\":\"2026-03-02T18:20:00.000Z\"},\"dates\":{\"birthday\":\"1992-03-14\"},\"attributes\":{\"plan\":\"pro\",\"favourite_spice\":\"smoked paprika\",\"orders\":3},\"consent\":{\"email\":false,\"push\":false},\"createdAt\":\"2026-09-12T08:15:00.000Z\",\"updatedAt\":\"2026-10-01T09:30:00.000Z\"},\"channel\":\"email\",\"messageId\":\"0192f3b0-1a2b-7c3d-8e4f-5a6b7c8d9e0f\",\"campaignId\":\"0192f3d3-5e6f-7071-8c83-9e0f1a2b3c4d\",\"topicId\":null}}",
+        "requestBody": "{\"eventId\":\"01a0f2cf-4444-7555-8666-777788889999\",\"eventType\":\"contact.unsubscribed\",\"occurredAt\":\"2026-10-01T09:30:00.000Z\",\"data\":{\"contact\":{\"id\":\"0192f3a1-7c2e-7d4b-9a10-3e5f6a7b8c9d\",\"externalId\":\"customer-4821\",\"email\":\"olivia@example.com\",\"firstName\":\"Olivia\",\"lastName\":\"Bennett\",\"phone\":\"+447700900123\",\"timezone\":\"Europe/London\",\"country\":\"GB\",\"locale\":\"en-NG\",\"rfm\":{\"group\":\"loyal\",\"recency\":3,\"frequency\":4,\"monetary\":5,\"purchaseCount\":6,\"totalSpent\":{\"currency\":\"USD\",\"value\":412.5},\"lastPurchasedAt\":\"2026-03-02T18:20:00.000Z\"},\"purchaseCycle\":{\"pattern\":\"regular\",\"usualDaysBetweenPurchases\":30,\"lastPurchasedOn\":\"2026-03-02\",\"expectedNextPurchaseOn\":\"2026-04-01\",\"daysSinceLastPurchase\":52,\"overdueRatio\":1.73,\"cycleStatus\":\"overdue\",\"reason\":\"Usually transacts every 30 days; it's been 52.\"},\"predictedValue\":{\"status\":\"predicted\",\"horizonDays\":365,\"transactions\":4.2,\"probabilityActive\":0.61,\"spend\":{\"currency\":\"USD\",\"value\":289},\"lifetimeValue\":{\"currency\":\"USD\",\"value\":702}},\"dates\":{\"birthday\":\"1992-03-14\"},\"attributes\":{\"plan\":\"pro\",\"favourite_spice\":\"smoked paprika\",\"orders\":3},\"consent\":{\"email\":false,\"push\":false,\"sms\":false},\"createdAt\":\"2026-09-12T08:15:00.000Z\",\"updatedAt\":\"2026-10-01T09:30:00.000Z\"},\"channel\":\"email\",\"messageId\":\"0192f3b0-1a2b-7c3d-8e4f-5a6b7c8d9e0f\",\"campaignId\":\"0192f3d3-5e6f-7071-8c83-9e0f1a2b3c4d\",\"topicId\":null}}",
         "responseBody": "Service Unavailable",
         "createdAt": "2026-10-02T14:05:00.000Z",
         "deliveredAt": null
@@ -10477,9 +11367,9 @@
               "contact": {
                 "id": "0192f3a1-7c2e-7d4b-9a10-3e5f6a7b8c9d",
                 "externalId": "customer-4821",
-                "email": "amaka@example.com",
-                "firstName": "Amaka",
-                "lastName": "Obi",
+                "email": "olivia@example.com",
+                "firstName": "Olivia",
+                "lastName": "Bennett",
                 "phone": "+447700900123",
                 "timezone": "Europe/London",
                 "country": "GB",
@@ -10496,6 +11386,30 @@
                   },
                   "lastPurchasedAt": "2026-03-02T18:20:00.000Z"
                 },
+                "purchaseCycle": {
+                  "pattern": "regular",
+                  "usualDaysBetweenPurchases": 30,
+                  "lastPurchasedOn": "2026-03-02",
+                  "expectedNextPurchaseOn": "2026-04-01",
+                  "daysSinceLastPurchase": 52,
+                  "overdueRatio": 1.73,
+                  "cycleStatus": "overdue",
+                  "reason": "Usually transacts every 30 days; it's been 52."
+                },
+                "predictedValue": {
+                  "status": "predicted",
+                  "horizonDays": 365,
+                  "transactions": 4.2,
+                  "probabilityActive": 0.61,
+                  "spend": {
+                    "currency": "USD",
+                    "value": 289
+                  },
+                  "lifetimeValue": {
+                    "currency": "USD",
+                    "value": 702
+                  }
+                },
                 "dates": {
                   "birthday": "1992-03-14"
                 },
@@ -10506,7 +11420,8 @@
                 },
                 "consent": {
                   "email": true,
-                  "push": false
+                  "push": false,
+                  "sms": false
                 },
                 "createdAt": "2026-09-12T08:15:00.000Z",
                 "updatedAt": "2026-10-01T09:30:00.000Z"
@@ -10545,6 +11460,9 @@
             "opened": 410,
             "openedByMachine": 120,
             "clicked": 96,
+            "openUntracked": 40,
+            "clickUntracked": 40,
+            "simulated": 0,
             "failed": 3,
             "skipped": 20,
             "bounced": 12,
@@ -10565,6 +11483,14 @@
             "opened": 0,
             "clicked": 0
           },
+          "sms": {
+            "sent": 0,
+            "delivered": 0,
+            "failed": 0,
+            "bounced": 0,
+            "replied": 0,
+            "clicked": 0
+          },
           "conversions": 21,
           "revenue": [
             {
@@ -10572,7 +11498,12 @@
               "value": 964.5
             }
           ],
-          "revenueWithheld": false
+          "revenueWithheld": false,
+          "convertedRevenue": {
+            "currency": "USD",
+            "value": 964.5,
+            "currenciesWithoutRate": []
+          }
         }
       ],
       "meta": {
@@ -10617,8 +11548,10 @@
             "opened": 1640,
             "openedByMachine": 480,
             "clicked": 384,
+            "openUntracked": 160,
+            "clickUntracked": 160,
             "simulated": 0,
-            "feedbackObserved": 4000,
+            "feedbackReceived": 4000,
             "failed": 12,
             "failedBeforeSending": 8,
             "skipped": 80,
@@ -10632,8 +11565,10 @@
             "opened": 1230,
             "openedByMachine": 360,
             "clicked": 288,
+            "openUntracked": 120,
+            "clickUntracked": 120,
             "simulated": 0,
-            "feedbackObserved": 3000,
+            "feedbackReceived": 3000,
             "failed": 9,
             "failedBeforeSending": 6,
             "skipped": 60,
@@ -10647,8 +11582,10 @@
             "opened": 410,
             "openedByMachine": 120,
             "clicked": 96,
+            "openUntracked": 40,
+            "clickUntracked": 40,
             "simulated": 0,
-            "feedbackObserved": 1000,
+            "feedbackReceived": 1000,
             "failed": 3,
             "failedBeforeSending": 2,
             "skipped": 20,
@@ -10685,6 +11622,35 @@
             "clicked": 18
           }
         },
+        "sms": {
+          "current": {
+            "sent": 480,
+            "delivered": 456,
+            "failed": 8,
+            "bounced": 4,
+            "replied": 24,
+            "clicked": 36,
+            "unsubscribed": 4
+          },
+          "previous": {
+            "sent": 360,
+            "delivered": 342,
+            "failed": 6,
+            "bounced": 3,
+            "replied": 18,
+            "clicked": 27,
+            "unsubscribed": 3
+          },
+          "delta": {
+            "sent": 120,
+            "delivered": 114,
+            "failed": 2,
+            "bounced": 1,
+            "replied": 6,
+            "clicked": 9,
+            "unsubscribed": 1
+          }
+        },
         "conversions": {
           "current": 37,
           "previous": 29,
@@ -10695,7 +11661,19 @@
               "previous": 1304
             }
           ],
-          "revenueWithheld": false
+          "revenueWithheld": false,
+          "convertedRevenue": {
+            "current": {
+              "currency": "USD",
+              "value": 1720.5,
+              "currenciesWithoutRate": []
+            },
+            "previous": {
+              "currency": "USD",
+              "value": 1304,
+              "currenciesWithoutRate": []
+            }
+          }
         },
         "refunds": [
           {
@@ -10732,8 +11710,10 @@
               "opened": 410,
               "openedByMachine": 120,
               "clicked": 96,
+              "openUntracked": 40,
+              "clickUntracked": 40,
               "simulated": 0,
-              "feedbackObserved": 1000,
+              "feedbackReceived": 1000,
               "failed": 3,
               "failedBeforeSending": 2,
               "skipped": 20,
@@ -10747,13 +11727,27 @@
               "opened": 52,
               "clicked": 18
             },
+            "sms": {
+              "sent": 120,
+              "delivered": 114,
+              "failed": 2,
+              "bounced": 1,
+              "replied": 6,
+              "clicked": 9,
+              "unsubscribed": 1
+            },
             "conversions": 5,
             "revenue": [
               {
                 "currency": "USD",
                 "value": 412.5
               }
-            ]
+            ],
+            "convertedRevenue": {
+              "currency": "USD",
+              "value": 412.5,
+              "currenciesWithoutRate": []
+            }
           },
           {
             "startsAt": "2026-10-01T23:00:00.000Z",
@@ -10763,8 +11757,10 @@
               "opened": 410,
               "openedByMachine": 120,
               "clicked": 96,
+              "openUntracked": 40,
+              "clickUntracked": 40,
               "simulated": 0,
-              "feedbackObserved": 1000,
+              "feedbackReceived": 1000,
               "failed": 3,
               "failedBeforeSending": 2,
               "skipped": 20,
@@ -10778,8 +11774,18 @@
               "opened": 52,
               "clicked": 18
             },
+            "sms": {
+              "sent": 120,
+              "delivered": 114,
+              "failed": 2,
+              "bounced": 1,
+              "replied": 6,
+              "clicked": 9,
+              "unsubscribed": 1
+            },
             "conversions": 0,
-            "revenue": []
+            "revenue": [],
+            "convertedRevenue": null
           }
         ]
       }
@@ -10815,7 +11821,8 @@
             "bounced": 10,
             "complained": 0,
             "failed": 4,
-            "skipped": 0
+            "skipped": 0,
+            "awaitingReceipt": 6
           },
           "previous": {
             "accepted": 500,
@@ -10824,7 +11831,8 @@
             "bounced": 5,
             "complained": 0,
             "failed": 2,
-            "skipped": 0
+            "skipped": 0,
+            "awaitingReceipt": 3
           },
           "delta": {
             "accepted": 500,
@@ -10833,7 +11841,8 @@
             "bounced": 5,
             "complained": 0,
             "failed": 2,
-            "skipped": 0
+            "skipped": 0,
+            "awaitingReceipt": 3
           },
           "rates": {
             "delivery": 0.984,
@@ -10849,7 +11858,8 @@
               "bounced": 5,
               "complained": 0,
               "failed": 2,
-              "skipped": 0
+              "skipped": 0,
+              "awaitingReceipt": 3
             }
           ]
         },
@@ -10893,6 +11903,88 @@
               "clicked": 12
             }
           ]
+        },
+        "sms": {
+          "current": {
+            "accepted": 160,
+            "sent": 158,
+            "delivered": 152,
+            "bounced": 2,
+            "failed": 2,
+            "skipped": 0,
+            "awaitingReceipt": 4,
+            "optedOut": 2
+          },
+          "previous": {
+            "accepted": 80,
+            "sent": 79,
+            "delivered": 76,
+            "bounced": 1,
+            "failed": 1,
+            "skipped": 0,
+            "awaitingReceipt": 2,
+            "optedOut": 1
+          },
+          "delta": {
+            "accepted": 80,
+            "sent": 79,
+            "delivered": 76,
+            "bounced": 1,
+            "failed": 1,
+            "skipped": 0,
+            "awaitingReceipt": 2,
+            "optedOut": 1
+          },
+          "rates": {
+            "delivery": 0.962,
+            "bounce": 0.013
+          },
+          "series": [
+            {
+              "startsAt": "2026-09-30T23:00:00.000Z",
+              "accepted": 80,
+              "sent": 79,
+              "delivered": 76,
+              "bounced": 1,
+              "failed": 1,
+              "skipped": 0,
+              "awaitingReceipt": 2,
+              "optedOut": 1
+            }
+          ]
+        },
+        "all": {
+          "current": {
+            "accepted": 1400,
+            "sent": 1378,
+            "delivered": 1132,
+            "bounced": 12,
+            "failed": 8
+          },
+          "previous": {
+            "accepted": 700,
+            "sent": 689,
+            "delivered": 566,
+            "bounced": 6,
+            "failed": 4
+          },
+          "delta": {
+            "accepted": 700,
+            "sent": 689,
+            "delivered": 566,
+            "bounced": 6,
+            "failed": 4
+          },
+          "series": [
+            {
+              "startsAt": "2026-09-30T23:00:00.000Z",
+              "accepted": 700,
+              "sent": 689,
+              "delivered": 566,
+              "bounced": 6,
+              "failed": 4
+            }
+          ]
         }
       }
     }
@@ -10925,7 +12017,10 @@
           ]
         }
       ],
-      "withinDays": 7
+      "conversionWindow": {
+        "value": 7,
+        "unit": "days"
+      }
     },
     "status": 200,
     "response": {
@@ -10933,7 +12028,10 @@
         "timezone": "Europe/London",
         "from": "2026-08-31T23:00:00.000Z",
         "to": "2026-09-30T23:00:00.000Z",
-        "withinDays": 7,
+        "conversionWindow": {
+          "value": 7,
+          "unit": "days"
+        },
         "steps": [
           {
             "eventName": "Cart Abandoned",
@@ -10949,7 +12047,8 @@
             "stepRate": 0.2,
             "dropOff": 512
           }
-        ]
+        ],
+        "breakdown": null
       }
     }
   },
@@ -10982,6 +12081,58 @@
           "at_risk": 131,
           "hibernating": 117,
           "lost": 94
+        },
+        "prediction": {
+          "status": "ready",
+          "reason": null,
+          "customers": 1240,
+          "predictedAt": "2026-10-02T14:05:00.000Z"
+        }
+      }
+    }
+  },
+  {
+    "operationId": "listTransactionalMessageReports",
+    "example": "byTemplate",
+    "method": "GET",
+    "path": "/v1/reports/transactional/messages",
+    "pathValues": {},
+    "query": {},
+    "acceptsKey": false,
+    "multipart": false,
+    "csv": false,
+    "request": null,
+    "status": 200,
+    "response": {
+      "data": [
+        {
+          "template": {
+            "id": "0199c2a4-7d1e-7b3a-9f10-3c5e8a2b4d61",
+            "name": "Password reset",
+            "alias": "password-reset"
+          },
+          "channel": "email",
+          "sent": 1240,
+          "delivered": 1228,
+          "bounced": 9,
+          "failed": 2,
+          "lastSentAt": "2026-10-07T21:14:03.000Z"
+        },
+        {
+          "template": null,
+          "channel": "sms",
+          "sent": 310,
+          "delivered": 301,
+          "bounced": 2,
+          "failed": 4,
+          "lastSentAt": "2026-10-07T22:40:51.000Z"
+        }
+      ],
+      "meta": {
+        "window": {
+          "from": "2026-09-07T23:00:00.000Z",
+          "to": "2026-10-07T23:00:00.000Z",
+          "timezone": "Europe/London"
         }
       }
     }
@@ -11002,13 +12153,13 @@
       "data": {
         "workspace": {
           "id": "0192f3a0-0000-7000-8000-000000000001",
-          "name": "Amaka\u2019s Spice Shop"
+          "name": "Acme Shop"
         },
         "apiKey": {
           "id": "0192f3a0-0000-7000-8000-000000000002",
           "name": "Shop backend",
           "kind": "integration",
-          "source": "http_api",
+          "source": null,
           "scopes": [
             "contacts:read",
             "contacts:write",
@@ -11034,14 +12185,18 @@
       "data": [
         {
           "id": "0192f3c1-1a2b-7c3d-8e4f-5a6b7c8d9e0f",
-          "externalId": "tenant-lagos-01",
+          "externalId": "tenant-london-01",
           "name": "Juniper Kitchen London",
           "country": "GB",
           "timezone": "Europe/London",
+          "currency": "GBP",
           "status": "active",
           "suspendedAt": null,
           "deletionRequestedAt": null,
           "deletesAt": null,
+          "website": "https://juniperkitchen.co.uk",
+          "mailKind": "both",
+          "contactOptIn": "Order confirmations, and offers to diners who tick the box at checkout",
           "createdAt": "2026-10-01T09:30:00.000Z"
         }
       ],
@@ -11065,7 +12220,7 @@
     "csv": false,
     "request": {
       "name": "Juniper Kitchen London",
-      "externalId": "tenant-lagos-01",
+      "externalId": "tenant-london-01",
       "country": "GB",
       "timezone": "Europe/London"
     },
@@ -11073,14 +12228,18 @@
     "response": {
       "data": {
         "id": "0192f3c1-1a2b-7c3d-8e4f-5a6b7c8d9e0f",
-        "externalId": "tenant-lagos-01",
+        "externalId": "tenant-london-01",
         "name": "Juniper Kitchen London",
         "country": "GB",
         "timezone": "Europe/London",
+        "currency": "GBP",
         "status": "active",
         "suspendedAt": null,
         "deletionRequestedAt": null,
         "deletesAt": null,
+        "website": "https://juniperkitchen.co.uk",
+        "mailKind": "both",
+        "contactOptIn": "Order confirmations, and offers to diners who tick the box at checkout",
         "createdAt": "2026-10-01T09:30:00.000Z"
       }
     }
@@ -11102,14 +12261,18 @@
     "response": {
       "data": {
         "id": "0192f3c1-1a2b-7c3d-8e4f-5a6b7c8d9e0f",
-        "externalId": "tenant-lagos-01",
+        "externalId": "tenant-london-01",
         "name": "Juniper Kitchen London",
         "country": "GB",
         "timezone": "Europe/London",
+        "currency": "GBP",
         "status": "active",
         "suspendedAt": null,
         "deletionRequestedAt": null,
         "deletesAt": null,
+        "website": "https://juniperkitchen.co.uk",
+        "mailKind": "both",
+        "contactOptIn": "Order confirmations, and offers to diners who tick the box at checkout",
         "createdAt": "2026-10-01T09:30:00.000Z"
       }
     }
@@ -11133,14 +12296,18 @@
     "response": {
       "data": {
         "id": "0192f3c1-1a2b-7c3d-8e4f-5a6b7c8d9e0f",
-        "externalId": "tenant-lagos-01",
+        "externalId": "tenant-london-01",
         "name": "Juniper Kitchen UK",
         "country": "GB",
         "timezone": "Europe/London",
+        "currency": "GBP",
         "status": "active",
         "suspendedAt": null,
         "deletionRequestedAt": null,
         "deletesAt": null,
+        "website": "https://juniperkitchen.co.uk",
+        "mailKind": "both",
+        "contactOptIn": "Order confirmations, and offers to diners who tick the box at checkout",
         "createdAt": "2026-10-01T09:30:00.000Z"
       }
     }
@@ -11162,14 +12329,18 @@
     "response": {
       "data": {
         "id": "0192f3c1-1a2b-7c3d-8e4f-5a6b7c8d9e0f",
-        "externalId": "tenant-lagos-01",
+        "externalId": "tenant-london-01",
         "name": "Juniper Kitchen London",
         "country": "GB",
         "timezone": "Europe/London",
+        "currency": "GBP",
         "status": "deleting",
         "suspendedAt": null,
         "deletionRequestedAt": "2026-10-02T14:05:00.000Z",
         "deletesAt": "2026-10-16T14:05:00.000Z",
+        "website": "https://juniperkitchen.co.uk",
+        "mailKind": "both",
+        "contactOptIn": "Order confirmations, and offers to diners who tick the box at checkout",
         "createdAt": "2026-10-01T09:30:00.000Z"
       }
     }
@@ -11191,14 +12362,18 @@
     "response": {
       "data": {
         "id": "0192f3c1-1a2b-7c3d-8e4f-5a6b7c8d9e0f",
-        "externalId": "tenant-lagos-01",
+        "externalId": "tenant-london-01",
         "name": "Juniper Kitchen London",
         "country": "GB",
         "timezone": "Europe/London",
+        "currency": "GBP",
         "status": "suspended",
         "suspendedAt": "2026-10-02T14:05:00.000Z",
         "deletionRequestedAt": null,
         "deletesAt": null,
+        "website": "https://juniperkitchen.co.uk",
+        "mailKind": "both",
+        "contactOptIn": "Order confirmations, and offers to diners who tick the box at checkout",
         "createdAt": "2026-10-01T09:30:00.000Z"
       }
     }
@@ -11220,14 +12395,18 @@
     "response": {
       "data": {
         "id": "0192f3c1-1a2b-7c3d-8e4f-5a6b7c8d9e0f",
-        "externalId": "tenant-lagos-01",
+        "externalId": "tenant-london-01",
         "name": "Juniper Kitchen London",
         "country": "GB",
         "timezone": "Europe/London",
+        "currency": "GBP",
         "status": "active",
         "suspendedAt": null,
         "deletionRequestedAt": null,
         "deletesAt": null,
+        "website": "https://juniperkitchen.co.uk",
+        "mailKind": "both",
+        "contactOptIn": "Order confirmations, and offers to diners who tick the box at checkout",
         "createdAt": "2026-10-01T09:30:00.000Z"
       }
     }
@@ -11249,14 +12428,18 @@
     "response": {
       "data": {
         "id": "0192f3c1-1a2b-7c3d-8e4f-5a6b7c8d9e0f",
-        "externalId": "tenant-lagos-01",
+        "externalId": "tenant-london-01",
         "name": "Juniper Kitchen London",
         "country": "GB",
         "timezone": "Europe/London",
+        "currency": "GBP",
         "status": "active",
         "suspendedAt": null,
         "deletionRequestedAt": null,
         "deletesAt": null,
+        "website": "https://juniperkitchen.co.uk",
+        "mailKind": "both",
+        "contactOptIn": "Order confirmations, and offers to diners who tick the box at checkout",
         "createdAt": "2026-10-01T09:30:00.000Z"
       }
     }

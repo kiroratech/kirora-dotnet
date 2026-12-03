@@ -13,7 +13,7 @@ The authoritative source is https://github.com/kiroratech/openapi, an automatica
 - 183 pinned operations versus 184 upstream; 182 method/path pairs remain common.
 - 309 versus 319 component schemas: 10 added, none removed, 51 modified (including documentation changes).
 
-See the [endpoint and schema report](upstream-2026-11-02/CHANGE-REPORT.md) and [exact before/after JSON diff](upstream-2026-11-02/comparison.json). The comparison conservatively filters annotations; it is not a general JSON Schema equivalence solver. Transitive impact indicates review scope, not proof that every referenced operation breaks.
+See the [endpoint and schema report](../history/upstream-2026-11-02/CHANGE-REPORT.md) and [exact before/after JSON diff](../history/upstream-2026-11-02/comparison.json). The comparison conservatively filters annotations; it is not a general JSON Schema equivalence solver. Transitive impact indicates review scope, not proof that every referenced operation breaks.
 
 ## Breaking changes and SDK impact
 

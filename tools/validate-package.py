@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Validate local alpha artifacts; --release fails closed on unresolved maintainer metadata."""
+"""Validate local package artifacts; --release fails closed on unresolved maintainer metadata."""
 import argparse,json,re,sys,xml.etree.ElementTree as E
 from pathlib import Path
 from zipfile import ZipFile
@@ -35,7 +35,7 @@ with ZipFile(package) as z:
   if not config.get('maintainerApproved'):issues.append('Maintainer approval is not recorded')
   if not config.get('licenseExpression') or text('license')!=config['licenseExpression']:issues.append('Approved license expression is missing/mismatched')
   if not config.get('repositoryUrl') or repo is None or repo.get('url')!=config['repositoryUrl'] or not repo.get('commit'):issues.append('Approved repository/commit metadata is missing')
-  if not re.fullmatch(r'\d+\.\d+\.\d+-alpha\.\d+',config['version']):issues.append('Only explicit alpha versions are allowed by this workflow')
+  if not re.fullmatch(r'\d+\.\d+\.\d+(-[0-9A-Za-z]+(\.[0-9A-Za-z]+)*)?',config['version']):issues.append('The release version must be SemVer')
 symbols=package.with_suffix('.snupkg')
 if not symbols.exists():issues.append('Missing symbols package')
 else:

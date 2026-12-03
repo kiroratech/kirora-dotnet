@@ -5,7 +5,7 @@ using Kirora.Models;
 
 namespace Kirora.Resources;
 
-/// <summary>SendersResource Kirora API contract.</summary>
+/// <summary>A sender is a From address the workspace has saved, on one of its sending domains, with one default that new emails start with. List them to pick a From that can send; they are added and changed in the dashboard.</summary>
 public sealed class SendersResource
 {
     private readonly KiroraHttpTransport transport;

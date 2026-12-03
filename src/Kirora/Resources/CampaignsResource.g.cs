@@ -5,7 +5,7 @@ using Kirora.Models;
 
 namespace Kirora.Resources;
 
-/// <summary>CampaignsResource Kirora API contract.</summary>
+/// <summary>A campaign is one marketing send to an audience, a list or a segment, at once or at a scheduled time. A campaign sends at most once; a journey is for messages that follow each contact over time. It reaches only contacts with consent on its channel, so check eligibility before sending. See Campaigns and journeys.</summary>
 public sealed class CampaignsResource
 {
     private readonly KiroraHttpTransport transport;

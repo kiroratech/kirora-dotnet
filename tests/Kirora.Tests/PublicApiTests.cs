@@ -56,18 +56,34 @@ public sealed class PhaseThreeApiTests
                     FieldInfo field => $"F:{type.FullName}:{field.FieldType}:{field.Name}",
                     _ => string.Empty
                 }))).ToHashSet(StringComparer.Ordinal);
-        MigrationApiAssertions.HistoricalDelta("public-api-phase3.txt", File.ReadAllLines(Path.Combine(AppContext.BaseDirectory, "Fixtures/public-api-phase3.txt")), current);
-        MigrationApiAssertions.HistoricalDelta("public-api-upstream-30043317.txt", File.ReadAllLines(Path.Combine(AppContext.BaseDirectory, "Fixtures/public-api-upstream-30043317.txt")), current);
-        Assert.Equal(File.ReadAllLines(Path.Combine(AppContext.BaseDirectory, "Fixtures/public-api-upstream-80060d50.txt")).Order(StringComparer.Ordinal), current.Where(s => s.Length > 0).Order(StringComparer.Ordinal));
+        using var report = MigrationApiAssertions.LatestReport();
+        foreach (var baseline in report.RootElement.GetProperty("removedSignatures").EnumerateObject())
+            MigrationApiAssertions.HistoricalDelta(baseline.Name, File.ReadAllLines(Path.Combine(AppContext.BaseDirectory, "Fixtures", baseline.Name)), current);
+        var target = report.RootElement.GetProperty("targetSnapshot").GetString()!;
+        Assert.Equal(File.ReadAllLines(Path.Combine(AppContext.BaseDirectory, "Fixtures", target)).Order(StringComparer.Ordinal), current.Where(s => s.Length > 0).Order(StringComparer.Ordinal));
     }
 }
 
 internal static class MigrationApiAssertions
 {
+    /// <summary>Every dated migration report, oldest first.</summary>
+    internal static string[] MigrationReports() =>
+        Directory.GetFiles(Path.Combine(AppContext.BaseDirectory, "Fixtures"), "migration-*-api-changes.json").Order(StringComparer.Ordinal).ToArray();
+
+    /// <summary>The newest migration report, which names the target snapshot and every historical baseline.</summary>
+    internal static System.Text.Json.JsonDocument LatestReport() => System.Text.Json.JsonDocument.Parse(File.ReadAllText(MigrationReports()[^1]));
+
+    // SDK-level changes (not caused by a spec migration) apply to every baseline that contains the changed signature.
+    private static readonly HashSet<string> SdkChanged = System.Text.Json.JsonDocument.Parse(File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "Fixtures/sdk-api-changes.json")))
+        .RootElement.GetProperty("changes").EnumerateArray()
+        .SelectMany(change => change.GetProperty("changedSignatures").EnumerateArray()).Select(v => v.GetString()!).ToHashSet(StringComparer.Ordinal);
+
     internal static void HistoricalDelta(string baseline, IEnumerable<string> historical, IEnumerable<string> current)
     {
-        using var report = System.Text.Json.JsonDocument.Parse(File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "Fixtures/migration-20261103-api-changes.json")));
-        var documented = report.RootElement.GetProperty("removedSignatures").GetProperty(baseline).EnumerateArray().Select(v => v.GetString()!).Order(StringComparer.Ordinal);
-        Assert.Equal(documented, historical.Except(current).Order(StringComparer.Ordinal));
+        using var report = LatestReport();
+        var historicalSet = historical.ToHashSet(StringComparer.Ordinal);
+        var documented = report.RootElement.GetProperty("removedSignatures").GetProperty(baseline).EnumerateArray().Select(v => v.GetString()!)
+            .Concat(SdkChanged.Where(historicalSet.Contains)).Distinct(StringComparer.Ordinal).Order(StringComparer.Ordinal);
+        Assert.Equal(documented, historicalSet.Except(current).Order(StringComparer.Ordinal));
     }
 }

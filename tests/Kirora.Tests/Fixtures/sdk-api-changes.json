@@ -1,0 +1,13 @@
+{
+  "summary": "SDK-level public API changes that are not caused by an OpenAPI migration. Additions are captured by the target snapshot; this lists signatures from historical baselines that intentionally changed.",
+  "changes": [
+    {
+      "reason": "Every SDK failure now derives from Kirora.Exceptions.KiroraException so callers can catch them together.",
+      "changedSignatures": [
+        "T:Kirora.Exceptions.KiroraApiException:System.Exception:False:False",
+        "T:Kirora.Exceptions.KiroraInvalidResponseException:System.Exception:True:False",
+        "T:Kirora.Exceptions.KiroraTransportException:System.Exception:False:False"
+      ]
+    }
+  ]
+}

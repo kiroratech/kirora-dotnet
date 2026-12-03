@@ -24,9 +24,13 @@ internal static class ContractValidator
         return current;
     }
 
-    private static JsonElement Operation(string operationId) => Spec.RootElement.GetProperty("paths").EnumerateObject()
+    // Indexed once: a linear scan of every path per request would grow with the specification.
+    private static readonly Dictionary<string, JsonElement> Operations = Spec.RootElement.GetProperty("paths").EnumerateObject()
         .SelectMany(path => path.Value.EnumerateObject()).Select(method => method.Value)
-        .First(operation => operation.TryGetProperty("operationId", out var id) && id.GetString() == operationId);
+        .Where(operation => operation.ValueKind == JsonValueKind.Object && operation.TryGetProperty("operationId", out _))
+        .ToDictionary(operation => operation.GetProperty("operationId").GetString()!, StringComparer.Ordinal);
+
+    private static JsonElement Operation(string operationId) => Operations[operationId];
 
     private static JsonElement Element(JsonNode node)
     {

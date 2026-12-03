@@ -6,6 +6,8 @@ using Kirora.Models;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Options;
 
+using static Kirora.Tests.CoreContractTests;
+
 namespace Kirora.Tests;
 
 public sealed class FoundationTests
@@ -14,7 +16,6 @@ public sealed class FoundationTests
         {"data":{"workspace":{"id":"0192f3a1-7c2e-7d4b-9a10-3e5f6a7b8c9d","name":"Test workspace"},"apiKey":{"id":"0192f3a1-7c2e-7d4b-9a10-3e5f6a7b8c9e","name":"Test key","kind":"integration","source":null,"scopes":["contacts:read"]}}}
         """;
 
-    private static KiroraOptions Options() => new() { ApiKey = "test-only-placeholder", MaxRetries = 0 };
     private static HttpResponseMessage Response(string body = ValidResponse, HttpStatusCode status = HttpStatusCode.OK) =>
         new(status) { Content = new StringContent(body, Encoding.UTF8, "application/json") };
 
@@ -26,7 +27,7 @@ public sealed class FoundationTests
             Assert.Equal(HttpMethod.Get, request.Method);
             Assert.Equal("https://api.kirora.io/v1/me", request.RequestUri!.AbsoluteUri);
             Assert.Equal("Bearer", request.Headers.Authorization!.Scheme);
-            Assert.Equal("test-only-placeholder", request.Headers.Authorization.Parameter);
+            Assert.Equal("unit-test-placeholder", request.Headers.Authorization.Parameter);
             Assert.Contains(request.Headers.Accept, h => h.MediaType == "application/json");
             Assert.Contains("kirora-dotnet/", request.Headers.UserAgent.ToString());
             return Task.FromResult(Response());
@@ -56,7 +57,7 @@ public sealed class FoundationTests
         var first = client.ForWorkspace("tenant-1");
         var second = client.ForWorkspace("tenant-2");
         await Task.WhenAll(first.GetMeAsync(), second.GetMeAsync(), client.GetMeAsync());
-        Assert.All(seen, x => Assert.Equal("test-only-placeholder", x.Key));
+        Assert.All(seen, x => Assert.Equal("unit-test-placeholder", x.Key));
         Assert.Contains(seen, x => x.Workspace == "tenant-1");
         Assert.Contains(seen, x => x.Workspace == "tenant-2");
         Assert.Contains(seen, x => x.Workspace is null);
@@ -227,16 +228,7 @@ public sealed class FoundationTests
         Assert.Equal("Test workspace", (await provider.GetRequiredService<KiroraClient>().GetMeAsync()).Workspace.Name);
     }
 
-    [Fact]
-    public void DependencyInjectionRejectsInvalidOptions()
-    {
-        var services = new ServiceCollection(); services.AddKirora(_ => { });
-        using var provider = services.BuildServiceProvider();
-        Assert.Throws<OptionsValidationException>(() => provider.GetRequiredService<KiroraClient>());
-    }
-
     [Theory]
-    [InlineData("")]
     [InlineData("bad\r\nkey")]
     [InlineData("contains space")]
     public void RejectsInvalidCredentials(string key)

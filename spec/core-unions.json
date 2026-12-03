@@ -1,4 +1,73 @@
 {
+  "ContactPredictedValue": [
+    {
+      "type": "object",
+      "properties": {
+        "status": {
+          "type": "string",
+          "const": "predicted"
+        },
+        "horizonDays": {
+          "type": "integer",
+          "description": "The window predicted: 365 days from today."
+        },
+        "transactions": {
+          "type": "number",
+          "description": "Transaction days expected in the window, to one decimal."
+        },
+        "probabilityActive": {
+          "type": "number",
+          "description": "The chance they are still a customer, from 0 to 1.",
+          "x-details": "It is the chance they are still a customer rather than gone quietly. It falls as the time since their last transaction grows beyond their usual gap."
+        },
+        "spend": {
+          "anyOf": [
+            {
+              "$ref": "#/components/schemas/Money"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Predicted lifetime value: what they are expected to spend in the window (Klaviyo calls it predicted CLV). Null when transactions carry no amount."
+        },
+        "lifetimeValue": {
+          "anyOf": [
+            {
+              "$ref": "#/components/schemas/Money"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "`rfm.totalSpent` plus `spend`: spent so far and expected (total CLV)."
+        }
+      },
+      "required": [
+        "status",
+        "horizonDays",
+        "transactions",
+        "probabilityActive",
+        "spend",
+        "lifetimeValue"
+      ],
+      "additionalProperties": false
+    },
+    {
+      "type": "object",
+      "properties": {
+        "status": {
+          "type": "string",
+          "const": "not_enough_data",
+          "description": "The workspace's history is too short to predict from; `prediction.reason` on `GET /v1/reports/rfm` says what is missing."
+        }
+      },
+      "required": [
+        "status"
+      ],
+      "additionalProperties": false
+    }
+  ],
   "IdentifyContactsBatchResultResultsItem": [
     {
       "type": "object",
@@ -167,14 +236,33 @@
           "enum": [
             "api",
             "web",
+            "ios",
+            "android",
+            "react_native",
+            "flutter",
             "system",
             "stripe",
+            "typeform",
+            "tally",
             "zapier",
-            "make",
             "n8n",
-            "segment"
+            "segment",
+            "posthog"
           ],
-          "description": "The path it came in on, set by Kirora: `api` (an API key), `web` (the Kirora web SDK), `system` (recorded by Kirora) or the integration that sent it. A key made for an app labels its events with that app, whoever uses the key."
+          "description": "The path the event came in on, set by Kirora.",
+          "x-details": "`api` (an API key), a client SDK (`web`, `ios`, `android`, `react_native`, `flutter`), `system` (recorded by Kirora) or the integration that sent it. A key made for an app labels its events with that app, whoever uses the key."
+        },
+        "sourceId": {
+          "anyOf": [
+            {
+              "type": "string",
+              "format": "uuid"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "The source that sent it; null for an event Kirora recorded itself."
         },
         "receivedAt": {
           "type": "string",
@@ -241,12 +329,14 @@
         "expiresAt": {
           "type": "string",
           "format": "date-time",
-          "description": "When retention deletes it: when it happened plus the days the plan kept events when it was stored. Fixed: a plan change moves only later events."
+          "description": "When retention deletes the event.",
+          "x-details": "When it happened plus the days the plan kept events when it was stored. Fixed: a plan change moves only later events."
         }
       },
       "required": [
         "id",
         "source",
+        "sourceId",
         "receivedAt",
         "status",
         "name",
@@ -271,14 +361,33 @@
           "enum": [
             "api",
             "web",
+            "ios",
+            "android",
+            "react_native",
+            "flutter",
             "system",
             "stripe",
+            "typeform",
+            "tally",
             "zapier",
-            "make",
             "n8n",
-            "segment"
+            "segment",
+            "posthog"
           ],
-          "description": "The path it came in on, set by Kirora: `api` (an API key), `web` (the Kirora web SDK), `system` (recorded by Kirora) or the integration that sent it. A key made for an app labels its events with that app, whoever uses the key."
+          "description": "The path the event came in on, set by Kirora.",
+          "x-details": "`api` (an API key), a client SDK (`web`, `ios`, `android`, `react_native`, `flutter`), `system` (recorded by Kirora) or the integration that sent it. A key made for an app labels its events with that app, whoever uses the key."
+        },
+        "sourceId": {
+          "anyOf": [
+            {
+              "type": "string",
+              "format": "uuid"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "The source that sent it; null for an event Kirora recorded itself."
         },
         "receivedAt": {
           "type": "string",
@@ -345,6 +454,7 @@
       "required": [
         "id",
         "source",
+        "sourceId",
         "receivedAt",
         "status",
         "name",
@@ -371,6 +481,27 @@
           "maxLength": 128,
           "description": "Your own stable id for the device; registering it again updates it."
         },
+        "appVersion": {
+          "description": "The app's version string, such as `2.4.0`. Not sent from the web.",
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64
+        },
+        "osVersion": {
+          "description": "The operating system version, such as `17.4.1`. Not sent from the web.",
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64
+        },
+        "locale": {
+          "description": "The device's language, a BCP 47 tag such as `en-GB`; extensions (`-u-\u2026`) are dropped.",
+          "type": "string"
+        },
+        "timezone": {
+          "description": "The device's IANA time zone, such as `Europe/London`.",
+          "type": "string",
+          "maxLength": 100
+        },
         "permission": {
           "type": "string",
           "enum": [
@@ -383,14 +514,15 @@
           "type": "string",
           "enum": [
             "apns_token",
-            "fcm_token"
+            "fcm_token",
+            "firebase_installation_id"
           ]
         },
         "target": {
           "type": "string",
           "minLength": 1,
           "maxLength": 8192,
-          "description": "The device token from APNs or FCM."
+          "description": "The APNs device token, the FCM registration token, or the Firebase installation ID that Firebase Messaging's `register()` reports."
         }
       },
       "required": [
@@ -416,6 +548,27 @@
           "minLength": 1,
           "maxLength": 128,
           "description": "Your own stable id for the device; registering it again updates it."
+        },
+        "appVersion": {
+          "description": "The app's version string, such as `2.4.0`. Not sent from the web.",
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64
+        },
+        "osVersion": {
+          "description": "The operating system version, such as `17.4.1`. Not sent from the web.",
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64
+        },
+        "locale": {
+          "description": "The device's language, a BCP 47 tag such as `en-GB`; extensions (`-u-\u2026`) are dropped.",
+          "type": "string"
+        },
+        "timezone": {
+          "description": "The device's IANA time zone, such as `Europe/London`.",
+          "type": "string",
+          "maxLength": 100
         },
         "permission": {
           "type": "string",
@@ -507,6 +660,27 @@
               "maxLength": 128,
               "description": "Your own stable id for the device; registering it again updates it."
             },
+            "appVersion": {
+              "description": "The app's version string, such as `2.4.0`. Not sent from the web.",
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 64
+            },
+            "osVersion": {
+              "description": "The operating system version, such as `17.4.1`. Not sent from the web.",
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 64
+            },
+            "locale": {
+              "description": "The device's language, a BCP 47 tag such as `en-GB`; extensions (`-u-\u2026`) are dropped.",
+              "type": "string"
+            },
+            "timezone": {
+              "description": "The device's IANA time zone, such as `Europe/London`.",
+              "type": "string",
+              "maxLength": 100
+            },
             "permission": {
               "type": "string",
               "enum": [
@@ -519,14 +693,15 @@
               "type": "string",
               "enum": [
                 "apns_token",
-                "fcm_token"
+                "fcm_token",
+                "firebase_installation_id"
               ]
             },
             "target": {
               "type": "string",
               "minLength": 1,
               "maxLength": 8192,
-              "description": "The device token from APNs or FCM."
+              "description": "The APNs device token, the FCM registration token, or the Firebase installation ID that Firebase Messaging's `register()` reports."
             }
           },
           "required": [
@@ -552,6 +727,27 @@
               "minLength": 1,
               "maxLength": 128,
               "description": "Your own stable id for the device; registering it again updates it."
+            },
+            "appVersion": {
+              "description": "The app's version string, such as `2.4.0`. Not sent from the web.",
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 64
+            },
+            "osVersion": {
+              "description": "The operating system version, such as `17.4.1`. Not sent from the web.",
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 64
+            },
+            "locale": {
+              "description": "The device's language, a BCP 47 tag such as `en-GB`; extensions (`-u-\u2026`) are dropped.",
+              "type": "string"
+            },
+            "timezone": {
+              "description": "The device's IANA time zone, such as `Europe/London`.",
+              "type": "string",
+              "maxLength": 100
             },
             "permission": {
               "type": "string",
@@ -641,6 +837,27 @@
           "maxLength": 128,
           "description": "Your own stable id for the device; registering it again updates it."
         },
+        "appVersion": {
+          "description": "The app's version string, such as `2.4.0`. Not sent from the web.",
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64
+        },
+        "osVersion": {
+          "description": "The operating system version, such as `17.4.1`. Not sent from the web.",
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64
+        },
+        "locale": {
+          "description": "The device's language, a BCP 47 tag such as `en-GB`; extensions (`-u-\u2026`) are dropped.",
+          "type": "string"
+        },
+        "timezone": {
+          "description": "The device's IANA time zone, such as `Europe/London`.",
+          "type": "string",
+          "maxLength": 100
+        },
         "permission": {
           "type": "string",
           "const": "denied"
@@ -678,7 +895,8 @@
           "examples": [
             "Order Completed"
           ],
-          "description": "Case-sensitive, up to 128 characters once leading and trailing spaces are removed. `contact.*` is reserved, and `Ordered Product` is recorded from each `Order Completed`."
+          "description": "Case-sensitive, up to 128 characters once leading and trailing spaces are removed.",
+          "x-details": "`contact.*` is reserved, and `Ordered Product` is recorded from each `Order Completed`."
         },
         "properties": {
           "default": {},
@@ -725,7 +943,8 @@
           "examples": [
             "Order Completed"
           ],
-          "description": "Case-sensitive, up to 128 characters once leading and trailing spaces are removed. `contact.*` is reserved, and `Ordered Product` is recorded from each `Order Completed`."
+          "description": "Case-sensitive, up to 128 characters once leading and trailing spaces are removed.",
+          "x-details": "`contact.*` is reserved, and `Ordered Product` is recorded from each `Order Completed`."
         },
         "properties": {
           "default": {},
@@ -770,7 +989,8 @@
           "examples": [
             "Order Completed"
           ],
-          "description": "Case-sensitive, up to 128 characters once leading and trailing spaces are removed. `contact.*` is reserved, and `Ordered Product` is recorded from each `Order Completed`."
+          "description": "Case-sensitive, up to 128 characters once leading and trailing spaces are removed.",
+          "x-details": "`contact.*` is reserved, and `Ordered Product` is recorded from each `Order Completed`."
         },
         "properties": {
           "default": {},
@@ -1733,6 +1953,21 @@
       ],
       "additionalProperties": false,
       "title": "By email"
+    },
+    {
+      "type": "object",
+      "properties": {
+        "phone": {
+          "type": "string",
+          "description": "The recipient's phone, in E.164 form.",
+          "x-details": "An SMS send to a phone no contact has creates a transactional-only contact; any other send needs an existing contact."
+        }
+      },
+      "required": [
+        "phone"
+      ],
+      "additionalProperties": false,
+      "title": "By phone"
     }
   ],
   "SendTransactionalInputEmail": [
@@ -1752,6 +1987,12 @@
             }
           ],
           "description": "The template's alias, such as `password-reset`, or its id."
+        },
+        "language": {
+          "description": "Which of the template's translations to send, by language tag.",
+          "x-details": "Matched as the recipient's `locale` is (`fr-CA` takes `fr`); none matching, the main email. Left out, the recipient's `locale` decides.",
+          "type": "string",
+          "maxLength": 35
         },
         "subject": {
           "type": "string",
@@ -1792,6 +2033,29 @@
         "tracking": {
           "description": "Open and click tracking; off unless asked for. Contacts whose `country` is in the EEA or the UK are never tracked.",
           "$ref": "#/components/schemas/TransactionalEmailTrackingInput"
+        },
+        "cc": {
+          "description": "Addresses that get a copy, shown in its `Cc` line.",
+          "x-details": "Addresses that get a copy and are shown in its `Cc` line. Each goes as its own message, with its own bounces and complaints, and counts as one email. Up to 14 across `cc` and `bcc`.",
+          "minItems": 1,
+          "maxItems": 14,
+          "type": "array",
+          "items": {
+            "type": "string",
+            "maxLength": 320,
+            "format": "email"
+          }
+        },
+        "bcc": {
+          "description": "Addresses that get a copy without being shown to anyone. Sent and counted as `cc` is.",
+          "minItems": 1,
+          "maxItems": 14,
+          "type": "array",
+          "items": {
+            "type": "string",
+            "maxLength": 320,
+            "format": "email"
+          }
         }
       },
       "required": [
@@ -1854,6 +2118,34 @@
         "tracking": {
           "description": "Open and click tracking; off unless asked for. Contacts whose `country` is in the EEA or the UK are never tracked.",
           "$ref": "#/components/schemas/TransactionalEmailTrackingInput"
+        },
+        "cc": {
+          "description": "Addresses that get a copy, shown in its `Cc` line.",
+          "x-details": "Addresses that get a copy and are shown in its `Cc` line. Each goes as its own message, with its own bounces and complaints, and counts as one email. Up to 14 across `cc` and `bcc`.",
+          "minItems": 1,
+          "maxItems": 14,
+          "type": "array",
+          "items": {
+            "type": "string",
+            "maxLength": 320,
+            "format": "email"
+          }
+        },
+        "bcc": {
+          "description": "Addresses that get a copy without being shown to anyone. Sent and counted as `cc` is.",
+          "minItems": 1,
+          "maxItems": 14,
+          "type": "array",
+          "items": {
+            "type": "string",
+            "maxLength": 320,
+            "format": "email"
+          }
+        },
+        "mergeTags": {
+          "description": "Set to `false` for HTML that is already finished.",
+          "x-details": "When `false`, `{{` goes out exactly as written, and nothing is checked or filled in. `{{unsubscribe_url}}` and `{{web_version_url}}` still work. Defaults to `true`.",
+          "type": "boolean"
         }
       },
       "required": [
@@ -1891,14 +2183,23 @@
           "items": {
             "$ref": "#/components/schemas/TransactionalSkippedChannel"
           },
-          "description": "Channels given that were not sent, each with the reason: the contact cannot receive it, or the plan has no room for it."
+          "description": "Channels given that were not sent, each with the reason.",
+          "x-details": "The contact cannot receive it, the plan has no room for it, or (SMS) the workspace has no usable provider or sender, such as `SMS_NOT_CONNECTED`."
+        },
+        "skippedCopies": {
+          "type": "array",
+          "items": {
+            "$ref": "#/components/schemas/TransactionalSkippedCopy"
+          },
+          "description": "`cc` or `bcc` addresses that got no copy, each with the reason."
         }
       },
       "required": [
         "idempotencyKey",
         "replayed",
         "messages",
-        "skippedChannels"
+        "skippedChannels",
+        "skippedCopies"
       ],
       "additionalProperties": false,
       "title": "Accepted"
@@ -1984,7 +2285,8 @@
           "examples": [
             "2026-11-03T09:00"
           ],
-          "description": "The wall-clock time (`YYYY-MM-DDTHH:MM`, no timezone) each contact receives it at on their own clock. It may already have passed in some timezones, not in all."
+          "description": "The wall-clock time (`YYYY-MM-DDTHH:MM`, no timezone) each contact receives it at on their own clock.",
+          "x-details": "It may already have passed in some timezones, not in all."
         },
         "timezoneIfUnknown": {
           "anyOf": [
@@ -2008,7 +2310,8 @@
             "skip",
             "next_day"
           ],
-          "description": "Where the time has already gone when it is scheduled: `send_now` sends there at once, `next_day` at the same time the next day, and `skip` leaves those contacts out (skipped with `local_time_passed`)."
+          "description": "What happens to contacts whose scheduled time has already gone.",
+          "x-details": "`send_now` sends there at once, `next_day` at the same time the next day, and `skip` leaves those contacts out (skipped with `local_time_passed`)."
         },
         "startsAt": {
           "type": "string",
@@ -2217,7 +2520,89 @@
           "items": {
             "$ref": "#/components/schemas/EmailBlock"
           },
-          "description": "The blocks, rendered top to bottom: at most 200 across the whole tree and five levels including the root. The footer stays at the root."
+          "description": "The blocks, rendered top to bottom: at most 200 across the tree and five levels.",
+          "x-details": "The blocks, rendered top to bottom: at most 200 across the whole tree and five levels including the root. The footer stays at the root."
+        },
+        "theme": {
+          "$ref": "#/components/schemas/EmailTheme"
+        },
+        "language": {
+          "type": "string",
+          "description": "The language the email is written in, as a BCP 47 tag (\"en\", \"fr-BE\", \"ar\"). It sets the HTML `lang` and the reading direction: Arabic, Hebrew, Persian, Urdu and other right-to-left languages render right to left. Defaults to \"en\"."
+        },
+        "plainTextOverride": {
+          "description": "Plain text sent instead of the version generated from the design or HTML.",
+          "anyOf": [
+            {
+              "type": "string",
+              "maxLength": 512000
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "schemaVersion",
+        "blocks",
+        "theme"
+      ],
+      "additionalProperties": false
+    },
+    {
+      "type": "object",
+      "properties": {
+        "kind": {
+          "type": "string",
+          "const": "html"
+        },
+        "html": {
+          "type": "string",
+          "maxLength": 512000
+        },
+        "plainTextOverride": {
+          "description": "Plain text sent instead of the version generated from the design or HTML.",
+          "anyOf": [
+            {
+              "type": "string",
+              "maxLength": 512000
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "kind",
+        "html"
+      ],
+      "additionalProperties": false
+    }
+  ],
+  "EmailTranslationsValueTemplateSnapshot": [
+    {
+      "type": "object",
+      "properties": {
+        "kind": {
+          "type": "string",
+          "const": "design"
+        },
+        "schemaVersion": {
+          "type": "integer",
+          "exclusiveMinimum": 0,
+          "maximum": 1000
+        },
+        "blocks": {
+          "minItems": 1,
+          "maxItems": 200,
+          "type": "array",
+          "items": {
+            "$ref": "#/components/schemas/EmailBlock"
+          },
+          "description": "The blocks, rendered top to bottom: at most 200 across the tree and five levels.",
+          "x-details": "The blocks, rendered top to bottom: at most 200 across the whole tree and five levels including the root. The footer stays at the root."
         },
         "theme": {
           "$ref": "#/components/schemas/EmailTheme"
@@ -2297,7 +2682,8 @@
           "items": {
             "$ref": "#/components/schemas/EmailBlock"
           },
-          "description": "The blocks, rendered top to bottom: at most 200 across the whole tree and five levels including the root. The footer stays at the root."
+          "description": "The blocks, rendered top to bottom: at most 200 across the tree and five levels.",
+          "x-details": "The blocks, rendered top to bottom: at most 200 across the whole tree and five levels including the root. The footer stays at the root."
         },
         "theme": {
           "$ref": "#/components/schemas/EmailTheme"
@@ -2357,12 +2743,52 @@
       "additionalProperties": false
     }
   ],
+  "SmsProviderBalance": [
+    {
+      "type": "object",
+      "properties": {
+        "amount": {
+          "type": "string",
+          "description": "A decimal string, in the provider's currency."
+        },
+        "currency": {
+          "type": "string"
+        },
+        "checkedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "amount",
+        "currency",
+        "checkedAt"
+      ],
+      "additionalProperties": false
+    },
+    {
+      "type": "object",
+      "properties": {
+        "unavailable": {
+          "type": "string",
+          "description": "Why the balance could not be read."
+        }
+      },
+      "required": [
+        "unavailable"
+      ],
+      "additionalProperties": false
+    }
+  ],
   "CampaignEligibilityChannelsItem": [
     {
       "$ref": "#/components/schemas/EmailEligibility"
     },
     {
       "$ref": "#/components/schemas/PushEligibility"
+    },
+    {
+      "$ref": "#/components/schemas/SmsEligibility"
     }
   ],
   "ScheduleCampaignInput": [
@@ -2399,7 +2825,8 @@
           "examples": [
             "2026-11-03T09:00"
           ],
-          "description": "The wall-clock time (`YYYY-MM-DDTHH:MM`, no timezone) each contact receives it at on their own clock. It may already have passed in some timezones, not in all."
+          "description": "The wall-clock time (`YYYY-MM-DDTHH:MM`, no timezone) each contact receives it at on their own clock.",
+          "x-details": "It may already have passed in some timezones, not in all."
         },
         "timezoneIfUnknown": {
           "description": "The IANA timezone for contacts without one; omit it for the workspace's.",
@@ -2416,7 +2843,8 @@
             "skip",
             "next_day"
           ],
-          "description": "Where the time has already gone when it is scheduled: `send_now` sends there at once, `next_day` at the same time the next day, and `skip` leaves those contacts out (skipped with `local_time_passed`)."
+          "description": "What happens to contacts whose scheduled time has already gone.",
+          "x-details": "`send_now` sends there at once, `next_day` at the same time the next day, and `skip` leaves those contacts out (skipped with `local_time_passed`)."
         }
       },
       "required": [
@@ -2538,6 +2966,30 @@
       ],
       "additionalProperties": false,
       "title": "Repeatable"
+    },
+    {
+      "type": "object",
+      "properties": {
+        "mode": {
+          "type": "string",
+          "const": "once_per_value"
+        },
+        "property": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "examples": [
+            "invoice_id"
+          ],
+          "description": "The property of the starting event whose value keys a run, such as `invoice_id`."
+        }
+      },
+      "required": [
+        "mode",
+        "property"
+      ],
+      "additionalProperties": false,
+      "title": "Once per value"
     }
   ],
   "JourneyTriggerListTriggerReentry": [
@@ -2577,6 +3029,30 @@
       ],
       "additionalProperties": false,
       "title": "Repeatable"
+    },
+    {
+      "type": "object",
+      "properties": {
+        "mode": {
+          "type": "string",
+          "const": "once_per_value"
+        },
+        "property": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "examples": [
+            "invoice_id"
+          ],
+          "description": "The property of the starting event whose value keys a run, such as `invoice_id`."
+        }
+      },
+      "required": [
+        "mode",
+        "property"
+      ],
+      "additionalProperties": false,
+      "title": "Once per value"
     }
   ],
   "JourneyTriggerSegmentTriggerReentry": [
@@ -2616,6 +3092,30 @@
       ],
       "additionalProperties": false,
       "title": "Repeatable"
+    },
+    {
+      "type": "object",
+      "properties": {
+        "mode": {
+          "type": "string",
+          "const": "once_per_value"
+        },
+        "property": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "examples": [
+            "invoice_id"
+          ],
+          "description": "The property of the starting event whose value keys a run, such as `invoice_id`."
+        }
+      },
+      "required": [
+        "mode",
+        "property"
+      ],
+      "additionalProperties": false,
+      "title": "Once per value"
     }
   ],
   "JourneyTriggerFormTriggerReentry": [
@@ -2655,6 +3155,30 @@
       ],
       "additionalProperties": false,
       "title": "Repeatable"
+    },
+    {
+      "type": "object",
+      "properties": {
+        "mode": {
+          "type": "string",
+          "const": "once_per_value"
+        },
+        "property": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "examples": [
+            "invoice_id"
+          ],
+          "description": "The property of the starting event whose value keys a run, such as `invoice_id`."
+        }
+      },
+      "required": [
+        "mode",
+        "property"
+      ],
+      "additionalProperties": false,
+      "title": "Once per value"
     }
   ],
   "JourneyTriggerAttributeTriggerReentry": [
@@ -2694,6 +3218,30 @@
       ],
       "additionalProperties": false,
       "title": "Repeatable"
+    },
+    {
+      "type": "object",
+      "properties": {
+        "mode": {
+          "type": "string",
+          "const": "once_per_value"
+        },
+        "property": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "examples": [
+            "invoice_id"
+          ],
+          "description": "The property of the starting event whose value keys a run, such as `invoice_id`."
+        }
+      },
+      "required": [
+        "mode",
+        "property"
+      ],
+      "additionalProperties": false,
+      "title": "Once per value"
     }
   ],
   "JourneyTrigger": [
@@ -2757,7 +3305,8 @@
           "default": {
             "mode": "once"
           },
-          "description": "Whether a contact may enter again: `once` (the default), or `repeatable` once `waitAfterEntry` has passed since their last entry started.",
+          "description": "Whether a contact may enter again: `once` (the default), `repeatable` or `once_per_value`.",
+          "x-details": "`repeatable` once `waitAfterEntry` has passed since their last entry started; `once_per_value`, one run per value of `property` on the starting event, so a contact with two failed invoices has two runs and a repeat failure of one starts nothing. An event without that property starts no run.",
           "oneOf": [
             {
               "type": "object",
@@ -2795,6 +3344,30 @@
               ],
               "additionalProperties": false,
               "title": "Repeatable"
+            },
+            {
+              "type": "object",
+              "properties": {
+                "mode": {
+                  "type": "string",
+                  "const": "once_per_value"
+                },
+                "property": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 128,
+                  "examples": [
+                    "invoice_id"
+                  ],
+                  "description": "The property of the starting event whose value keys a run, such as `invoice_id`."
+                }
+              },
+              "required": [
+                "mode",
+                "property"
+              ],
+              "additionalProperties": false,
+              "title": "Once per value"
             }
           ]
         }
@@ -2823,7 +3396,8 @@
           "default": {
             "mode": "once"
           },
-          "description": "Whether a contact may enter again: `once` (the default), or `repeatable` once `waitAfterEntry` has passed since their last entry started.",
+          "description": "Whether a contact may enter again: `once` (the default), `repeatable` or `once_per_value`.",
+          "x-details": "`repeatable` once `waitAfterEntry` has passed since their last entry started; `once_per_value`, one run per value of `property` on the starting event, so a contact with two failed invoices has two runs and a repeat failure of one starts nothing. An event without that property starts no run.",
           "oneOf": [
             {
               "type": "object",
@@ -2861,6 +3435,30 @@
               ],
               "additionalProperties": false,
               "title": "Repeatable"
+            },
+            {
+              "type": "object",
+              "properties": {
+                "mode": {
+                  "type": "string",
+                  "const": "once_per_value"
+                },
+                "property": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 128,
+                  "examples": [
+                    "invoice_id"
+                  ],
+                  "description": "The property of the starting event whose value keys a run, such as `invoice_id`."
+                }
+              },
+              "required": [
+                "mode",
+                "property"
+              ],
+              "additionalProperties": false,
+              "title": "Once per value"
             }
           ]
         }
@@ -2897,7 +3495,8 @@
           "default": {
             "mode": "once"
           },
-          "description": "Whether a contact may enter again: `once` (the default), or `repeatable` once `waitAfterEntry` has passed since their last entry started.",
+          "description": "Whether a contact may enter again: `once` (the default), `repeatable` or `once_per_value`.",
+          "x-details": "`repeatable` once `waitAfterEntry` has passed since their last entry started; `once_per_value`, one run per value of `property` on the starting event, so a contact with two failed invoices has two runs and a repeat failure of one starts nothing. An event without that property starts no run.",
           "oneOf": [
             {
               "type": "object",
@@ -2935,6 +3534,30 @@
               ],
               "additionalProperties": false,
               "title": "Repeatable"
+            },
+            {
+              "type": "object",
+              "properties": {
+                "mode": {
+                  "type": "string",
+                  "const": "once_per_value"
+                },
+                "property": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 128,
+                  "examples": [
+                    "invoice_id"
+                  ],
+                  "description": "The property of the starting event whose value keys a run, such as `invoice_id`."
+                }
+              },
+              "required": [
+                "mode",
+                "property"
+              ],
+              "additionalProperties": false,
+              "title": "Once per value"
             }
           ]
         }
@@ -3003,7 +3626,8 @@
           "default": {
             "mode": "once"
           },
-          "description": "Whether a contact may enter again: `once` (the default), or `repeatable` once `waitAfterEntry` has passed since their last entry started.",
+          "description": "Whether a contact may enter again: `once` (the default), `repeatable` or `once_per_value`.",
+          "x-details": "`repeatable` once `waitAfterEntry` has passed since their last entry started; `once_per_value`, one run per value of `property` on the starting event, so a contact with two failed invoices has two runs and a repeat failure of one starts nothing. An event without that property starts no run.",
           "oneOf": [
             {
               "type": "object",
@@ -3041,6 +3665,30 @@
               ],
               "additionalProperties": false,
               "title": "Repeatable"
+            },
+            {
+              "type": "object",
+              "properties": {
+                "mode": {
+                  "type": "string",
+                  "const": "once_per_value"
+                },
+                "property": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 128,
+                  "examples": [
+                    "invoice_id"
+                  ],
+                  "description": "The property of the starting event whose value keys a run, such as `invoice_id`."
+                }
+              },
+              "required": [
+                "mode",
+                "property"
+              ],
+              "additionalProperties": false,
+              "title": "Once per value"
             }
           ]
         }
@@ -3068,7 +3716,8 @@
           "description": "The contact attribute whose change starts an enrollment."
         },
         "where": {
-          "description": "Conditions on the change: `value` is the new value, `previous_value` the old one. For a list attribute, `value` `equals` an item when it was added.",
+          "description": "Conditions on the change: `value` is the new value, `previous_value` the old one.",
+          "x-details": "For a list attribute, `value` `equals` an item when it was added.",
           "minItems": 1,
           "maxItems": 5,
           "type": "array",
@@ -3111,7 +3760,8 @@
           "default": {
             "mode": "once"
           },
-          "description": "Whether a contact may enter again: `once` (the default), or `repeatable` once `waitAfterEntry` has passed since their last entry started.",
+          "description": "Whether a contact may enter again: `once` (the default), `repeatable` or `once_per_value`.",
+          "x-details": "`repeatable` once `waitAfterEntry` has passed since their last entry started; `once_per_value`, one run per value of `property` on the starting event, so a contact with two failed invoices has two runs and a repeat failure of one starts nothing. An event without that property starts no run.",
           "oneOf": [
             {
               "type": "object",
@@ -3149,6 +3799,30 @@
               ],
               "additionalProperties": false,
               "title": "Repeatable"
+            },
+            {
+              "type": "object",
+              "properties": {
+                "mode": {
+                  "type": "string",
+                  "const": "once_per_value"
+                },
+                "property": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 128,
+                  "examples": [
+                    "invoice_id"
+                  ],
+                  "description": "The property of the starting event whose value keys a run, such as `invoice_id`."
+                }
+              },
+              "required": [
+                "mode",
+                "property"
+              ],
+              "additionalProperties": false,
+              "title": "Once per value"
             }
           ]
         }
@@ -3182,7 +3856,8 @@
             "value": 0,
             "unit": "days"
           },
-          "description": "How far from the date to start, in whole days: negative before it, positive after, at most 365 days either way. Defaults to the day itself.",
+          "description": "How far from the date to start, in whole days; defaults to the day itself.",
+          "x-details": "Negative before the date, positive after, at most 365 days either way.",
           "type": "object",
           "properties": {
             "value": {
@@ -3276,6 +3951,30 @@
       ],
       "additionalProperties": false,
       "title": "Repeatable"
+    },
+    {
+      "type": "object",
+      "properties": {
+        "mode": {
+          "type": "string",
+          "const": "once_per_value"
+        },
+        "property": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "examples": [
+            "invoice_id"
+          ],
+          "description": "The property of the starting event whose value keys a run, such as `invoice_id`."
+        }
+      },
+      "required": [
+        "mode",
+        "property"
+      ],
+      "additionalProperties": false,
+      "title": "Once per value"
     }
   ],
   "JourneyTriggerInputListTriggerReentry": [
@@ -3314,6 +4013,30 @@
       ],
       "additionalProperties": false,
       "title": "Repeatable"
+    },
+    {
+      "type": "object",
+      "properties": {
+        "mode": {
+          "type": "string",
+          "const": "once_per_value"
+        },
+        "property": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "examples": [
+            "invoice_id"
+          ],
+          "description": "The property of the starting event whose value keys a run, such as `invoice_id`."
+        }
+      },
+      "required": [
+        "mode",
+        "property"
+      ],
+      "additionalProperties": false,
+      "title": "Once per value"
     }
   ],
   "JourneyTriggerInputSegmentTriggerReentry": [
@@ -3352,6 +4075,30 @@
       ],
       "additionalProperties": false,
       "title": "Repeatable"
+    },
+    {
+      "type": "object",
+      "properties": {
+        "mode": {
+          "type": "string",
+          "const": "once_per_value"
+        },
+        "property": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "examples": [
+            "invoice_id"
+          ],
+          "description": "The property of the starting event whose value keys a run, such as `invoice_id`."
+        }
+      },
+      "required": [
+        "mode",
+        "property"
+      ],
+      "additionalProperties": false,
+      "title": "Once per value"
     }
   ],
   "JourneyTriggerInputFormTriggerReentry": [
@@ -3390,6 +4137,30 @@
       ],
       "additionalProperties": false,
       "title": "Repeatable"
+    },
+    {
+      "type": "object",
+      "properties": {
+        "mode": {
+          "type": "string",
+          "const": "once_per_value"
+        },
+        "property": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "examples": [
+            "invoice_id"
+          ],
+          "description": "The property of the starting event whose value keys a run, such as `invoice_id`."
+        }
+      },
+      "required": [
+        "mode",
+        "property"
+      ],
+      "additionalProperties": false,
+      "title": "Once per value"
     }
   ],
   "JourneyTriggerInputAttributeTriggerReentry": [
@@ -3428,6 +4199,30 @@
       ],
       "additionalProperties": false,
       "title": "Repeatable"
+    },
+    {
+      "type": "object",
+      "properties": {
+        "mode": {
+          "type": "string",
+          "const": "once_per_value"
+        },
+        "property": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "examples": [
+            "invoice_id"
+          ],
+          "description": "The property of the starting event whose value keys a run, such as `invoice_id`."
+        }
+      },
+      "required": [
+        "mode",
+        "property"
+      ],
+      "additionalProperties": false,
+      "title": "Once per value"
     }
   ],
   "JourneyTriggerInput": [
@@ -3491,7 +4286,8 @@
           "default": {
             "mode": "once"
           },
-          "description": "Whether a contact may enter again: `once` (the default), or `repeatable` once `waitAfterEntry` has passed since their last entry started.",
+          "description": "Whether a contact may enter again: `once` (the default), `repeatable` or `once_per_value`.",
+          "x-details": "`repeatable` once `waitAfterEntry` has passed since their last entry started; `once_per_value`, one run per value of `property` on the starting event, so a contact with two failed invoices has two runs and a repeat failure of one starts nothing. An event without that property starts no run.",
           "oneOf": [
             {
               "type": "object",
@@ -3528,6 +4324,30 @@
               ],
               "additionalProperties": false,
               "title": "Repeatable"
+            },
+            {
+              "type": "object",
+              "properties": {
+                "mode": {
+                  "type": "string",
+                  "const": "once_per_value"
+                },
+                "property": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 128,
+                  "examples": [
+                    "invoice_id"
+                  ],
+                  "description": "The property of the starting event whose value keys a run, such as `invoice_id`."
+                }
+              },
+              "required": [
+                "mode",
+                "property"
+              ],
+              "additionalProperties": false,
+              "title": "Once per value"
             }
           ]
         }
@@ -3555,7 +4375,8 @@
           "default": {
             "mode": "once"
           },
-          "description": "Whether a contact may enter again: `once` (the default), or `repeatable` once `waitAfterEntry` has passed since their last entry started.",
+          "description": "Whether a contact may enter again: `once` (the default), `repeatable` or `once_per_value`.",
+          "x-details": "`repeatable` once `waitAfterEntry` has passed since their last entry started; `once_per_value`, one run per value of `property` on the starting event, so a contact with two failed invoices has two runs and a repeat failure of one starts nothing. An event without that property starts no run.",
           "oneOf": [
             {
               "type": "object",
@@ -3592,6 +4413,30 @@
               ],
               "additionalProperties": false,
               "title": "Repeatable"
+            },
+            {
+              "type": "object",
+              "properties": {
+                "mode": {
+                  "type": "string",
+                  "const": "once_per_value"
+                },
+                "property": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 128,
+                  "examples": [
+                    "invoice_id"
+                  ],
+                  "description": "The property of the starting event whose value keys a run, such as `invoice_id`."
+                }
+              },
+              "required": [
+                "mode",
+                "property"
+              ],
+              "additionalProperties": false,
+              "title": "Once per value"
             }
           ]
         }
@@ -3627,7 +4472,8 @@
           "default": {
             "mode": "once"
           },
-          "description": "Whether a contact may enter again: `once` (the default), or `repeatable` once `waitAfterEntry` has passed since their last entry started.",
+          "description": "Whether a contact may enter again: `once` (the default), `repeatable` or `once_per_value`.",
+          "x-details": "`repeatable` once `waitAfterEntry` has passed since their last entry started; `once_per_value`, one run per value of `property` on the starting event, so a contact with two failed invoices has two runs and a repeat failure of one starts nothing. An event without that property starts no run.",
           "oneOf": [
             {
               "type": "object",
@@ -3664,6 +4510,30 @@
               ],
               "additionalProperties": false,
               "title": "Repeatable"
+            },
+            {
+              "type": "object",
+              "properties": {
+                "mode": {
+                  "type": "string",
+                  "const": "once_per_value"
+                },
+                "property": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 128,
+                  "examples": [
+                    "invoice_id"
+                  ],
+                  "description": "The property of the starting event whose value keys a run, such as `invoice_id`."
+                }
+              },
+              "required": [
+                "mode",
+                "property"
+              ],
+              "additionalProperties": false,
+              "title": "Once per value"
             }
           ]
         }
@@ -3730,7 +4600,8 @@
           "default": {
             "mode": "once"
           },
-          "description": "Whether a contact may enter again: `once` (the default), or `repeatable` once `waitAfterEntry` has passed since their last entry started.",
+          "description": "Whether a contact may enter again: `once` (the default), `repeatable` or `once_per_value`.",
+          "x-details": "`repeatable` once `waitAfterEntry` has passed since their last entry started; `once_per_value`, one run per value of `property` on the starting event, so a contact with two failed invoices has two runs and a repeat failure of one starts nothing. An event without that property starts no run.",
           "oneOf": [
             {
               "type": "object",
@@ -3767,6 +4638,30 @@
               ],
               "additionalProperties": false,
               "title": "Repeatable"
+            },
+            {
+              "type": "object",
+              "properties": {
+                "mode": {
+                  "type": "string",
+                  "const": "once_per_value"
+                },
+                "property": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 128,
+                  "examples": [
+                    "invoice_id"
+                  ],
+                  "description": "The property of the starting event whose value keys a run, such as `invoice_id`."
+                }
+              },
+              "required": [
+                "mode",
+                "property"
+              ],
+              "additionalProperties": false,
+              "title": "Once per value"
             }
           ]
         }
@@ -3793,7 +4688,8 @@
           "description": "The contact attribute whose change starts an enrollment."
         },
         "where": {
-          "description": "Conditions on the change: `value` is the new value, `previous_value` the old one. For a list attribute, `value` `equals` an item when it was added.",
+          "description": "Conditions on the change: `value` is the new value, `previous_value` the old one.",
+          "x-details": "For a list attribute, `value` `equals` an item when it was added.",
           "minItems": 1,
           "maxItems": 5,
           "type": "array",
@@ -3836,7 +4732,8 @@
           "default": {
             "mode": "once"
           },
-          "description": "Whether a contact may enter again: `once` (the default), or `repeatable` once `waitAfterEntry` has passed since their last entry started.",
+          "description": "Whether a contact may enter again: `once` (the default), `repeatable` or `once_per_value`.",
+          "x-details": "`repeatable` once `waitAfterEntry` has passed since their last entry started; `once_per_value`, one run per value of `property` on the starting event, so a contact with two failed invoices has two runs and a repeat failure of one starts nothing. An event without that property starts no run.",
           "oneOf": [
             {
               "type": "object",
@@ -3873,6 +4770,30 @@
               ],
               "additionalProperties": false,
               "title": "Repeatable"
+            },
+            {
+              "type": "object",
+              "properties": {
+                "mode": {
+                  "type": "string",
+                  "const": "once_per_value"
+                },
+                "property": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 128,
+                  "examples": [
+                    "invoice_id"
+                  ],
+                  "description": "The property of the starting event whose value keys a run, such as `invoice_id`."
+                }
+              },
+              "required": [
+                "mode",
+                "property"
+              ],
+              "additionalProperties": false,
+              "title": "Once per value"
             }
           ]
         }
@@ -3905,7 +4826,8 @@
             "value": 0,
             "unit": "days"
           },
-          "description": "How far from the date to start, in whole days: negative before it, positive after, at most 365 days either way. Defaults to the day itself.",
+          "description": "How far from the date to start, in whole days; defaults to the day itself.",
+          "x-details": "Negative before the date, positive after, at most 365 days either way.",
           "type": "object",
           "properties": {
             "value": {
@@ -4016,6 +4938,21 @@
             ],
             "additionalProperties": false
           }
+        },
+        "matchTriggerProperty": {
+          "examples": [
+            "invoice_id"
+          ],
+          "description": "A property the event must share with the event that started the run.",
+          "x-details": "So paying invoice A does not end the run for invoice B. A run whose starting event lacks it is not ended by this exit.",
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "includeEarlierEvents": {
+          "description": "Also count a matching event from before the run started; needs `matchTriggerProperty`.",
+          "x-details": "Checked as the run would start and before each send: a payment that arrived before its failure then starts nothing and sends nothing.",
+          "type": "boolean"
         }
       },
       "required": [
@@ -4050,7 +4987,8 @@
           "examples": [
             "welcome-email"
           ],
-          "description": "The step's id, unique within the journey: transitions name it, and its metrics follow it across edits. Reusing a deleted step's id merges their metrics."
+          "description": "The step's id, unique within the journey.",
+          "x-details": "Transitions name it, and its metrics follow it across edits. Reusing a deleted step's id merges their metrics."
         },
         "name": {
           "description": "A label for the step, shown in metrics.",
@@ -4106,13 +5044,58 @@
             },
             "templateSnapshot": {
               "$ref": "#/components/schemas/TemplateSnapshotInput"
+            },
+            "translations": {
+              "type": "object",
+              "propertyNames": {
+                "type": "string",
+                "maxLength": 35
+              },
+              "additionalProperties": {
+                "type": "object",
+                "properties": {
+                  "subject": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 998,
+                    "description": "The subject line. Merge tags are allowed."
+                  },
+                  "previewText": {
+                    "description": "Shown by inboxes after the subject. Merge tags are allowed; keep it near 100 characters.",
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 255
+                  },
+                  "html": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 512000,
+                    "description": "The HTML body. Rendered from the design when one is set."
+                  },
+                  "text": {
+                    "description": "The plain-text alternative.",
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 512000
+                  },
+                  "templateSnapshot": {
+                    "description": "This language's design; left out, it uses the main email's.",
+                    "$ref": "#/components/schemas/TemplateSnapshotInput"
+                  }
+                },
+                "additionalProperties": false
+              },
+              "maxProperties": 30,
+              "x-details": "Each contact gets the version for their `locale`: the exact tag first, then each shorter one (`fr-CA` takes `fr`), else the main email. A field a version leaves out is the main email's; the sender, reply-to, topic and tracking are always the main email's, and every A/B version shares the translations. Up to 30.",
+              "description": "The email in other languages, keyed by language tag (`fr`, `pt-BR`)."
             }
           },
           "additionalProperties": false,
           "description": "The email. Any part may be missing on a draft; going live needs subject, sender and design."
         },
         "nextStep": {
-          "description": "The id of the step to run next. Omitted, the next step in `steps` runs (after the last one the journey ends); `null` ends the journey here. The last step of a branch should set `null`, or the enrollment continues into the steps that follow it.",
+          "description": "The id of the step to run next; `null` ends the journey here.",
+          "x-details": "Omitted, the next step in `steps` runs (after the last one the journey ends). The last step of a branch should set `null`, or the enrollment continues into the steps that follow it.",
           "anyOf": [
             {
               "type": "string",
@@ -4135,7 +5118,8 @@
           ]
         },
         "onFailureStep": {
-          "description": "The id of the step to go to when the message cannot be queued because the plan's sending allowance is used up (recorded `skipped`, reason `plan_limit_reached`); later delivery failures do not branch. Unset continues to `nextStep`.",
+          "description": "The id of the step to go to when the message cannot be queued because a plan limit is reached.",
+          "x-details": "Taken when the plan's sending allowance is used up or its marketing contacts are past the plan's limit (recorded `skipped`, reason `plan_limit_reached`); later delivery failures do not branch. Unset continues to `nextStep`.",
           "type": "string",
           "pattern": "^[a-z0-9][a-z0-9_-]{0,63}$",
           "examples": [
@@ -4148,7 +5132,8 @@
           "format": "uuid"
         },
         "transactional": {
-          "description": "A service message the contact needs whatever their marketing choices (an order receipt, a booking reminder): sent without email consent or a topic, not held by quiet hours or message limits, with no unsubscribe link, as a transactional send is. Only an address that bounced, or marked transactional email as spam, is skipped. Not for promotions.",
+          "description": "A service message the contact needs whatever their marketing choices, such as an order receipt; not for promotions.",
+          "x-details": "Sent without email consent or a topic, not held by quiet hours or message limits, with no unsubscribe link, as a transactional send is (an order receipt, a password reset). Only an address that bounced, or marked transactional email as spam, is skipped. Not for promotions.",
           "type": "boolean"
         }
       },
@@ -4170,7 +5155,8 @@
           "examples": [
             "welcome-email"
           ],
-          "description": "The step's id, unique within the journey: transitions name it, and its metrics follow it across edits. Reusing a deleted step's id merges their metrics."
+          "description": "The step's id, unique within the journey.",
+          "x-details": "Transitions name it, and its metrics follow it across edits. Reusing a deleted step's id merges their metrics."
         },
         "name": {
           "description": "A label for the step, shown in metrics.",
@@ -4242,7 +5228,7 @@
                   "maxProperties": 10
                 },
                 "buttons": {
-                  "description": "Up to 2 action buttons.",
+                  "description": "Up to 2 action buttons. iPhones show them through a notification service extension.",
                   "minItems": 1,
                   "maxItems": 2,
                   "type": "array",
@@ -4291,15 +5277,22 @@
                   "$ref": "#/components/schemas/DurationOrZeroInput"
                 },
                 "urgency": {
-                  "description": "`high` asks the push service to deliver promptly, even to a sleeping device; `normal` lets it wait for a good moment to save battery. Device settings and the app still decide whether and how it is shown. Unset, a transactional push is `high` and any other `normal`.",
+                  "description": "How urgently to deliver: `high` (the default) or `normal`.",
+                  "x-details": "`high` (the default) asks the push service to deliver promptly, even to a locked or sleeping device; `normal` lets it wait for a good moment to save battery, so a locked phone may show it only once woken. Device settings and the app still decide whether and how it is shown.",
                   "type": "string",
                   "enum": [
                     "high",
                     "normal"
                   ]
                 },
+                "translations": {
+                  "description": "The title and body in other languages, keyed by language tag.",
+                  "x-details": "Keys are language tags such as `fr` and `pt-BR`. Each device gets the one for its own language, as it last reported it: the exact tag first, then its language (`fr-CA` takes `fr`); a device that reported none, the contact's `locale`; otherwise the shared text. A translation replaces the title and body on every platform, overrides included, and in every A/B version. Merge tags work as in the shared text.",
+                  "$ref": "#/components/schemas/PushTranslationsInput"
+                },
                 "overrides": {
-                  "description": "Fields that differ on one platform, each replacing the shared one there (a whole `data` map, not merged key by key). On iOS and Android `actionUrl` may be an app link such as `myapp://orders`; the shared one and the web one must be HTTPS.",
+                  "description": "Fields that differ on one platform, each replacing the shared one there.",
+                  "x-details": "A whole `data` map is replaced, not merged key by key. On iOS and Android `actionUrl` may be an app link such as `myapp://orders`; the shared one and the web one must be HTTPS.",
                   "type": "object",
                   "properties": {
                     "ios": {
@@ -4349,7 +5342,7 @@
                           "maxProperties": 10
                         },
                         "buttons": {
-                          "description": "Up to 2 action buttons.",
+                          "description": "Up to 2 action buttons. iPhones show them through a notification service extension.",
                           "minItems": 1,
                           "maxItems": 2,
                           "type": "array",
@@ -4398,7 +5391,8 @@
                           "$ref": "#/components/schemas/DurationOrZeroInput"
                         },
                         "urgency": {
-                          "description": "`high` asks the push service to deliver promptly, even to a sleeping device; `normal` lets it wait for a good moment to save battery. Device settings and the app still decide whether and how it is shown. Unset, a transactional push is `high` and any other `normal`.",
+                          "description": "How urgently to deliver: `high` (the default) or `normal`.",
+                          "x-details": "`high` (the default) asks the push service to deliver promptly, even to a locked or sleeping device; `normal` lets it wait for a good moment to save battery, so a locked phone may show it only once woken. Device settings and the app still decide whether and how it is shown.",
                           "type": "string",
                           "enum": [
                             "high",
@@ -4469,7 +5463,7 @@
                           "maxProperties": 10
                         },
                         "buttons": {
-                          "description": "Up to 2 action buttons.",
+                          "description": "Up to 2 action buttons. iPhones show them through a notification service extension.",
                           "minItems": 1,
                           "maxItems": 2,
                           "type": "array",
@@ -4518,7 +5512,8 @@
                           "$ref": "#/components/schemas/DurationOrZeroInput"
                         },
                         "urgency": {
-                          "description": "`high` asks the push service to deliver promptly, even to a sleeping device; `normal` lets it wait for a good moment to save battery. Device settings and the app still decide whether and how it is shown. Unset, a transactional push is `high` and any other `normal`.",
+                          "description": "How urgently to deliver: `high` (the default) or `normal`.",
+                          "x-details": "`high` (the default) asks the push service to deliver promptly, even to a locked or sleeping device; `normal` lets it wait for a good moment to save battery, so a locked phone may show it only once woken. Device settings and the app still decide whether and how it is shown.",
                           "type": "string",
                           "enum": [
                             "high",
@@ -4526,7 +5521,8 @@
                           ]
                         },
                         "channelId": {
-                          "description": "The Android notification channel to post in, which the app creates; it sets the sound and importance a person can tune, e.g. one for offers and one for orders.",
+                          "description": "The Android notification channel to post in.",
+                          "x-details": "Which the app creates; it sets the sound and importance a person can tune, e.g. one for offers and one for orders.",
                           "type": "string",
                           "pattern": "^[A-Za-z0-9_.-]{1,64}$"
                         }
@@ -4581,7 +5577,7 @@
                           "maxProperties": 10
                         },
                         "buttons": {
-                          "description": "Up to 2 action buttons.",
+                          "description": "Up to 2 action buttons. iPhones show them through a notification service extension.",
                           "minItems": 1,
                           "maxItems": 2,
                           "type": "array",
@@ -4630,7 +5626,8 @@
                           "$ref": "#/components/schemas/DurationOrZeroInput"
                         },
                         "urgency": {
-                          "description": "`high` asks the push service to deliver promptly, even to a sleeping device; `normal` lets it wait for a good moment to save battery. Device settings and the app still decide whether and how it is shown. Unset, a transactional push is `high` and any other `normal`.",
+                          "description": "How urgently to deliver: `high` (the default) or `normal`.",
+                          "x-details": "`high` (the default) asks the push service to deliver promptly, even to a locked or sleeping device; `normal` lets it wait for a good moment to save battery, so a locked phone may show it only once woken. Device settings and the app still decide whether and how it is shown.",
                           "type": "string",
                           "enum": [
                             "high",
@@ -4651,7 +5648,8 @@
           "description": "The notification. Any part may be missing on a draft."
         },
         "nextStep": {
-          "description": "The id of the step to run next. Omitted, the next step in `steps` runs (after the last one the journey ends); `null` ends the journey here. The last step of a branch should set `null`, or the enrollment continues into the steps that follow it.",
+          "description": "The id of the step to run next; `null` ends the journey here.",
+          "x-details": "Omitted, the next step in `steps` runs (after the last one the journey ends). The last step of a branch should set `null`, or the enrollment continues into the steps that follow it.",
           "anyOf": [
             {
               "type": "string",
@@ -4674,7 +5672,8 @@
           ]
         },
         "onFailureStep": {
-          "description": "The id of the step to go to when the message cannot be queued because the plan's sending allowance is used up (recorded `skipped`, reason `plan_limit_reached`); later delivery failures do not branch. Unset continues to `nextStep`.",
+          "description": "The id of the step to go to when the message cannot be queued because a plan limit is reached.",
+          "x-details": "Taken when the plan's sending allowance is used up or its marketing contacts are past the plan's limit (recorded `skipped`, reason `plan_limit_reached`); later delivery failures do not branch. Unset continues to `nextStep`.",
           "type": "string",
           "pattern": "^[a-z0-9][a-z0-9_-]{0,63}$",
           "examples": [
@@ -4685,6 +5684,11 @@
           "description": "Sends only to contacts the topic reaches; unset sends to everyone with consent.",
           "type": "string",
           "format": "uuid"
+        },
+        "transactional": {
+          "description": "A service notification the contact needs whatever their marketing choices, such as a security alert; not for promotions.",
+          "x-details": "Sent to every device that allows notifications without push consent or a topic, not held by quiet hours or message limits, as a transactional push is (an order shipped, a security alert). Not for promotions.",
+          "type": "boolean"
         }
       },
       "required": [
@@ -4695,6 +5699,120 @@
       ],
       "additionalProperties": false,
       "title": "Push send step"
+    },
+    {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^[a-z0-9][a-z0-9_-]{0,63}$",
+          "examples": [
+            "welcome-email"
+          ],
+          "description": "The step's id, unique within the journey.",
+          "x-details": "Transitions name it, and its metrics follow it across edits. Reusing a deleted step's id merges their metrics."
+        },
+        "name": {
+          "description": "A label for the step, shown in metrics.",
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 255
+        },
+        "type": {
+          "type": "string",
+          "const": "send"
+        },
+        "channel": {
+          "type": "string",
+          "const": "sms"
+        },
+        "content": {
+          "type": "object",
+          "properties": {
+            "senderId": {
+              "type": "string",
+              "format": "uuid",
+              "description": "The SMS sender, or sender group, to send from (`GET /sms-senders`, `GET /sms-sender-groups`)."
+            },
+            "body": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 1600,
+              "description": "The text, with the same `{{ \u2026 }}` merge tags as email. Up to 1,600 characters after rendering, never truncated."
+            },
+            "optOutText": {
+              "description": "The opt-out text appended after the body and counted in its length.",
+              "x-details": "Appended after the body and counted in its length. Unset, it is `Reply STOP to opt out` when every sender the message can go from acts on STOP, else `Opt out: {{ sms_opt_out_url }}`. It must contain `{{ sms_opt_out_url }}` unless every such sender acts on STOP (`SMS_OPT_OUT_MISSING`).",
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 200
+            },
+            "sendingHours": {
+              "description": "Whether this SMS waits for each recipient's sending hours.",
+              "x-details": "`workspace` follows the workspace setting (the default), `always` waits even with it off, `never` sends whenever due. Transactional SMS never waits.",
+              "type": "string",
+              "enum": [
+                "workspace",
+                "always",
+                "never"
+              ]
+            },
+            "includeBrandName": {
+              "description": "Whether a message from a number starts with the brand's name and a colon.",
+              "x-details": "From a number, the message starts with the brand's name and a colon, as US carriers expect; false leaves it out. A sender ID already shows the brand. Default true.",
+              "type": "boolean"
+            }
+          },
+          "additionalProperties": false,
+          "description": "The text message. Any part may be missing on a draft; going live needs a sender and a body."
+        },
+        "nextStep": {
+          "description": "The id of the step to run next; `null` ends the journey here.",
+          "x-details": "Omitted, the next step in `steps` runs (after the last one the journey ends). The last step of a branch should set `null`, or the enrollment continues into the steps that follow it.",
+          "anyOf": [
+            {
+              "type": "string",
+              "pattern": "^[a-z0-9][a-z0-9_-]{0,63}$",
+              "examples": [
+                "welcome-email"
+              ]
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "onUnreachableStep": {
+          "description": "The id of the step to go to when the contact cannot receive this channel; unset skips the send.",
+          "type": "string",
+          "pattern": "^[a-z0-9][a-z0-9_-]{0,63}$",
+          "examples": [
+            "welcome-email"
+          ]
+        },
+        "onFailureStep": {
+          "description": "The id of the step to go to when the message cannot be queued because a plan limit is reached.",
+          "x-details": "Taken when the plan's sending allowance is used up or its marketing contacts are past the plan's limit (recorded `skipped`, reason `plan_limit_reached`); later delivery failures do not branch. Unset continues to `nextStep`.",
+          "type": "string",
+          "pattern": "^[a-z0-9][a-z0-9_-]{0,63}$",
+          "examples": [
+            "welcome-email"
+          ]
+        },
+        "transactional": {
+          "description": "A service text the contact needs whatever their marketing choices, such as a one-time code; not for promotions.",
+          "x-details": "Sent without SMS consent, opt-out text or brand name, not held by sending hours, quiet hours or message limits, as a transactional SMS is (an order shipped, a one-time code). Only a number that bounced or replied STOP is skipped. Not for promotions.",
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "id",
+        "type",
+        "channel",
+        "content"
+      ],
+      "additionalProperties": false,
+      "title": "SMS send step"
     }
   ],
   "CreateJourneyInputStepsItemActionStepActionSetAttributeValue": [
@@ -4886,7 +6004,8 @@
           "examples": [
             "welcome-email"
           ],
-          "description": "The step's id, unique within the journey: transitions name it, and its metrics follow it across edits. Reusing a deleted step's id merges their metrics."
+          "description": "The step's id, unique within the journey.",
+          "x-details": "Transitions name it, and its metrics follow it across edits. Reusing a deleted step's id merges their metrics."
         },
         "name": {
           "description": "A label for the step, shown in metrics.",
@@ -4921,7 +6040,8 @@
               "description": "The attribute or date key (`trial_ends_at`), or the event property; a dotted path reads a nested one."
             },
             "offset": {
-              "description": "How far before (negative) or after the date; 3 days before is `{ \"value\": -3, \"unit\": \"days\" }`. At most 365 days either way.",
+              "description": "How far before (negative) or after the date to wait, at most 365 days either way.",
+              "x-details": "3 days before is `{ \"value\": -3, \"unit\": \"days\" }`.",
               "$ref": "#/components/schemas/SignedDurationInput"
             }
           },
@@ -4932,7 +6052,8 @@
           "additionalProperties": false
         },
         "businessDays": {
-          "description": "Wait this many working days instead, counted in the contact's local time and ending at the same time of day: the days of `window.days` when set, else Monday to Friday.",
+          "description": "Wait this many working days instead, counted in the contact's local time.",
+          "x-details": "The wait ends at the same time of day, counting the days of `window.days` when set, else Monday to Friday.",
           "type": "integer",
           "minimum": 1,
           "maximum": 260
@@ -4972,7 +6093,8 @@
           "additionalProperties": false
         },
         "nextStep": {
-          "description": "The id of the step to run next. Omitted, the next step in `steps` runs (after the last one the journey ends); `null` ends the journey here. The last step of a branch should set `null`, or the enrollment continues into the steps that follow it.",
+          "description": "The id of the step to run next; `null` ends the journey here.",
+          "x-details": "Omitted, the next step in `steps` runs (after the last one the journey ends). The last step of a branch should set `null`, or the enrollment continues into the steps that follow it.",
           "anyOf": [
             {
               "type": "string",
@@ -5003,7 +6125,8 @@
           "examples": [
             "welcome-email"
           ],
-          "description": "The step's id, unique within the journey: transitions name it, and its metrics follow it across edits. Reusing a deleted step's id merges their metrics."
+          "description": "The step's id, unique within the journey.",
+          "x-details": "Transitions name it, and its metrics follow it across edits. Reusing a deleted step's id merges their metrics."
         },
         "name": {
           "description": "A label for the step, shown in metrics.",
@@ -5142,7 +6265,8 @@
           "examples": [
             "welcome-email"
           ],
-          "description": "The step's id, unique within the journey: transitions name it, and its metrics follow it across edits. Reusing a deleted step's id merges their metrics."
+          "description": "The step's id, unique within the journey.",
+          "x-details": "Transitions name it, and its metrics follow it across edits. Reusing a deleted step's id merges their metrics."
         },
         "name": {
           "description": "A label for the step, shown in metrics.",
@@ -5179,7 +6303,8 @@
           "$ref": "#/components/schemas/DurationInput"
         },
         "nextStep": {
-          "description": "The id of the step to run next. Omitted, the next step in `steps` runs (after the last one the journey ends); `null` ends the journey here. The last step of a branch should set `null`, or the enrollment continues into the steps that follow it.",
+          "description": "The id of the step to run next; `null` ends the journey here.",
+          "x-details": "Omitted, the next step in `steps` runs (after the last one the journey ends). The last step of a branch should set `null`, or the enrollment continues into the steps that follow it.",
           "anyOf": [
             {
               "type": "string",
@@ -5213,7 +6338,8 @@
               "examples": [
                 "welcome-email"
               ],
-              "description": "The step's id, unique within the journey: transitions name it, and its metrics follow it across edits. Reusing a deleted step's id merges their metrics."
+              "description": "The step's id, unique within the journey.",
+              "x-details": "Transitions name it, and its metrics follow it across edits. Reusing a deleted step's id merges their metrics."
             },
             "name": {
               "description": "A label for the step, shown in metrics.",
@@ -5269,13 +6395,58 @@
                 },
                 "templateSnapshot": {
                   "$ref": "#/components/schemas/TemplateSnapshotInput"
+                },
+                "translations": {
+                  "type": "object",
+                  "propertyNames": {
+                    "type": "string",
+                    "maxLength": 35
+                  },
+                  "additionalProperties": {
+                    "type": "object",
+                    "properties": {
+                      "subject": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 998,
+                        "description": "The subject line. Merge tags are allowed."
+                      },
+                      "previewText": {
+                        "description": "Shown by inboxes after the subject. Merge tags are allowed; keep it near 100 characters.",
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 255
+                      },
+                      "html": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 512000,
+                        "description": "The HTML body. Rendered from the design when one is set."
+                      },
+                      "text": {
+                        "description": "The plain-text alternative.",
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 512000
+                      },
+                      "templateSnapshot": {
+                        "description": "This language's design; left out, it uses the main email's.",
+                        "$ref": "#/components/schemas/TemplateSnapshotInput"
+                      }
+                    },
+                    "additionalProperties": false
+                  },
+                  "maxProperties": 30,
+                  "x-details": "Each contact gets the version for their `locale`: the exact tag first, then each shorter one (`fr-CA` takes `fr`), else the main email. A field a version leaves out is the main email's; the sender, reply-to, topic and tracking are always the main email's, and every A/B version shares the translations. Up to 30.",
+                  "description": "The email in other languages, keyed by language tag (`fr`, `pt-BR`)."
                 }
               },
               "additionalProperties": false,
               "description": "The email. Any part may be missing on a draft; going live needs subject, sender and design."
             },
             "nextStep": {
-              "description": "The id of the step to run next. Omitted, the next step in `steps` runs (after the last one the journey ends); `null` ends the journey here. The last step of a branch should set `null`, or the enrollment continues into the steps that follow it.",
+              "description": "The id of the step to run next; `null` ends the journey here.",
+              "x-details": "Omitted, the next step in `steps` runs (after the last one the journey ends). The last step of a branch should set `null`, or the enrollment continues into the steps that follow it.",
               "anyOf": [
                 {
                   "type": "string",
@@ -5298,7 +6469,8 @@
               ]
             },
             "onFailureStep": {
-              "description": "The id of the step to go to when the message cannot be queued because the plan's sending allowance is used up (recorded `skipped`, reason `plan_limit_reached`); later delivery failures do not branch. Unset continues to `nextStep`.",
+              "description": "The id of the step to go to when the message cannot be queued because a plan limit is reached.",
+              "x-details": "Taken when the plan's sending allowance is used up or its marketing contacts are past the plan's limit (recorded `skipped`, reason `plan_limit_reached`); later delivery failures do not branch. Unset continues to `nextStep`.",
               "type": "string",
               "pattern": "^[a-z0-9][a-z0-9_-]{0,63}$",
               "examples": [
@@ -5311,7 +6483,8 @@
               "format": "uuid"
             },
             "transactional": {
-              "description": "A service message the contact needs whatever their marketing choices (an order receipt, a booking reminder): sent without email consent or a topic, not held by quiet hours or message limits, with no unsubscribe link, as a transactional send is. Only an address that bounced, or marked transactional email as spam, is skipped. Not for promotions.",
+              "description": "A service message the contact needs whatever their marketing choices, such as an order receipt; not for promotions.",
+              "x-details": "Sent without email consent or a topic, not held by quiet hours or message limits, with no unsubscribe link, as a transactional send is (an order receipt, a password reset). Only an address that bounced, or marked transactional email as spam, is skipped. Not for promotions.",
               "type": "boolean"
             }
           },
@@ -5333,7 +6506,8 @@
               "examples": [
                 "welcome-email"
               ],
-              "description": "The step's id, unique within the journey: transitions name it, and its metrics follow it across edits. Reusing a deleted step's id merges their metrics."
+              "description": "The step's id, unique within the journey.",
+              "x-details": "Transitions name it, and its metrics follow it across edits. Reusing a deleted step's id merges their metrics."
             },
             "name": {
               "description": "A label for the step, shown in metrics.",
@@ -5405,7 +6579,7 @@
                       "maxProperties": 10
                     },
                     "buttons": {
-                      "description": "Up to 2 action buttons.",
+                      "description": "Up to 2 action buttons. iPhones show them through a notification service extension.",
                       "minItems": 1,
                       "maxItems": 2,
                       "type": "array",
@@ -5454,15 +6628,22 @@
                       "$ref": "#/components/schemas/DurationOrZeroInput"
                     },
                     "urgency": {
-                      "description": "`high` asks the push service to deliver promptly, even to a sleeping device; `normal` lets it wait for a good moment to save battery. Device settings and the app still decide whether and how it is shown. Unset, a transactional push is `high` and any other `normal`.",
+                      "description": "How urgently to deliver: `high` (the default) or `normal`.",
+                      "x-details": "`high` (the default) asks the push service to deliver promptly, even to a locked or sleeping device; `normal` lets it wait for a good moment to save battery, so a locked phone may show it only once woken. Device settings and the app still decide whether and how it is shown.",
                       "type": "string",
                       "enum": [
                         "high",
                         "normal"
                       ]
                     },
+                    "translations": {
+                      "description": "The title and body in other languages, keyed by language tag.",
+                      "x-details": "Keys are language tags such as `fr` and `pt-BR`. Each device gets the one for its own language, as it last reported it: the exact tag first, then its language (`fr-CA` takes `fr`); a device that reported none, the contact's `locale`; otherwise the shared text. A translation replaces the title and body on every platform, overrides included, and in every A/B version. Merge tags work as in the shared text.",
+                      "$ref": "#/components/schemas/PushTranslationsInput"
+                    },
                     "overrides": {
-                      "description": "Fields that differ on one platform, each replacing the shared one there (a whole `data` map, not merged key by key). On iOS and Android `actionUrl` may be an app link such as `myapp://orders`; the shared one and the web one must be HTTPS.",
+                      "description": "Fields that differ on one platform, each replacing the shared one there.",
+                      "x-details": "A whole `data` map is replaced, not merged key by key. On iOS and Android `actionUrl` may be an app link such as `myapp://orders`; the shared one and the web one must be HTTPS.",
                       "type": "object",
                       "properties": {
                         "ios": {
@@ -5512,7 +6693,7 @@
                               "maxProperties": 10
                             },
                             "buttons": {
-                              "description": "Up to 2 action buttons.",
+                              "description": "Up to 2 action buttons. iPhones show them through a notification service extension.",
                               "minItems": 1,
                               "maxItems": 2,
                               "type": "array",
@@ -5561,7 +6742,8 @@
                               "$ref": "#/components/schemas/DurationOrZeroInput"
                             },
                             "urgency": {
-                              "description": "`high` asks the push service to deliver promptly, even to a sleeping device; `normal` lets it wait for a good moment to save battery. Device settings and the app still decide whether and how it is shown. Unset, a transactional push is `high` and any other `normal`.",
+                              "description": "How urgently to deliver: `high` (the default) or `normal`.",
+                              "x-details": "`high` (the default) asks the push service to deliver promptly, even to a locked or sleeping device; `normal` lets it wait for a good moment to save battery, so a locked phone may show it only once woken. Device settings and the app still decide whether and how it is shown.",
                               "type": "string",
                               "enum": [
                                 "high",
@@ -5632,7 +6814,7 @@
                               "maxProperties": 10
                             },
                             "buttons": {
-                              "description": "Up to 2 action buttons.",
+                              "description": "Up to 2 action buttons. iPhones show them through a notification service extension.",
                               "minItems": 1,
                               "maxItems": 2,
                               "type": "array",
@@ -5681,7 +6863,8 @@
                               "$ref": "#/components/schemas/DurationOrZeroInput"
                             },
                             "urgency": {
-                              "description": "`high` asks the push service to deliver promptly, even to a sleeping device; `normal` lets it wait for a good moment to save battery. Device settings and the app still decide whether and how it is shown. Unset, a transactional push is `high` and any other `normal`.",
+                              "description": "How urgently to deliver: `high` (the default) or `normal`.",
+                              "x-details": "`high` (the default) asks the push service to deliver promptly, even to a locked or sleeping device; `normal` lets it wait for a good moment to save battery, so a locked phone may show it only once woken. Device settings and the app still decide whether and how it is shown.",
                               "type": "string",
                               "enum": [
                                 "high",
@@ -5689,7 +6872,8 @@
                               ]
                             },
                             "channelId": {
-                              "description": "The Android notification channel to post in, which the app creates; it sets the sound and importance a person can tune, e.g. one for offers and one for orders.",
+                              "description": "The Android notification channel to post in.",
+                              "x-details": "Which the app creates; it sets the sound and importance a person can tune, e.g. one for offers and one for orders.",
                               "type": "string",
                               "pattern": "^[A-Za-z0-9_.-]{1,64}$"
                             }
@@ -5744,7 +6928,7 @@
                               "maxProperties": 10
                             },
                             "buttons": {
-                              "description": "Up to 2 action buttons.",
+                              "description": "Up to 2 action buttons. iPhones show them through a notification service extension.",
                               "minItems": 1,
                               "maxItems": 2,
                               "type": "array",
@@ -5793,7 +6977,8 @@
                               "$ref": "#/components/schemas/DurationOrZeroInput"
                             },
                             "urgency": {
-                              "description": "`high` asks the push service to deliver promptly, even to a sleeping device; `normal` lets it wait for a good moment to save battery. Device settings and the app still decide whether and how it is shown. Unset, a transactional push is `high` and any other `normal`.",
+                              "description": "How urgently to deliver: `high` (the default) or `normal`.",
+                              "x-details": "`high` (the default) asks the push service to deliver promptly, even to a locked or sleeping device; `normal` lets it wait for a good moment to save battery, so a locked phone may show it only once woken. Device settings and the app still decide whether and how it is shown.",
                               "type": "string",
                               "enum": [
                                 "high",
@@ -5814,7 +6999,8 @@
               "description": "The notification. Any part may be missing on a draft."
             },
             "nextStep": {
-              "description": "The id of the step to run next. Omitted, the next step in `steps` runs (after the last one the journey ends); `null` ends the journey here. The last step of a branch should set `null`, or the enrollment continues into the steps that follow it.",
+              "description": "The id of the step to run next; `null` ends the journey here.",
+              "x-details": "Omitted, the next step in `steps` runs (after the last one the journey ends). The last step of a branch should set `null`, or the enrollment continues into the steps that follow it.",
               "anyOf": [
                 {
                   "type": "string",
@@ -5837,7 +7023,8 @@
               ]
             },
             "onFailureStep": {
-              "description": "The id of the step to go to when the message cannot be queued because the plan's sending allowance is used up (recorded `skipped`, reason `plan_limit_reached`); later delivery failures do not branch. Unset continues to `nextStep`.",
+              "description": "The id of the step to go to when the message cannot be queued because a plan limit is reached.",
+              "x-details": "Taken when the plan's sending allowance is used up or its marketing contacts are past the plan's limit (recorded `skipped`, reason `plan_limit_reached`); later delivery failures do not branch. Unset continues to `nextStep`.",
               "type": "string",
               "pattern": "^[a-z0-9][a-z0-9_-]{0,63}$",
               "examples": [
@@ -5848,6 +7035,11 @@
               "description": "Sends only to contacts the topic reaches; unset sends to everyone with consent.",
               "type": "string",
               "format": "uuid"
+            },
+            "transactional": {
+              "description": "A service notification the contact needs whatever their marketing choices, such as a security alert; not for promotions.",
+              "x-details": "Sent to every device that allows notifications without push consent or a topic, not held by quiet hours or message limits, as a transactional push is (an order shipped, a security alert). Not for promotions.",
+              "type": "boolean"
             }
           },
           "required": [
@@ -5858,6 +7050,120 @@
           ],
           "additionalProperties": false,
           "title": "Push send step"
+        },
+        {
+          "type": "object",
+          "properties": {
+            "id": {
+              "type": "string",
+              "pattern": "^[a-z0-9][a-z0-9_-]{0,63}$",
+              "examples": [
+                "welcome-email"
+              ],
+              "description": "The step's id, unique within the journey.",
+              "x-details": "Transitions name it, and its metrics follow it across edits. Reusing a deleted step's id merges their metrics."
+            },
+            "name": {
+              "description": "A label for the step, shown in metrics.",
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 255
+            },
+            "type": {
+              "type": "string",
+              "const": "send"
+            },
+            "channel": {
+              "type": "string",
+              "const": "sms"
+            },
+            "content": {
+              "type": "object",
+              "properties": {
+                "senderId": {
+                  "type": "string",
+                  "format": "uuid",
+                  "description": "The SMS sender, or sender group, to send from (`GET /sms-senders`, `GET /sms-sender-groups`)."
+                },
+                "body": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 1600,
+                  "description": "The text, with the same `{{ \u2026 }}` merge tags as email. Up to 1,600 characters after rendering, never truncated."
+                },
+                "optOutText": {
+                  "description": "The opt-out text appended after the body and counted in its length.",
+                  "x-details": "Appended after the body and counted in its length. Unset, it is `Reply STOP to opt out` when every sender the message can go from acts on STOP, else `Opt out: {{ sms_opt_out_url }}`. It must contain `{{ sms_opt_out_url }}` unless every such sender acts on STOP (`SMS_OPT_OUT_MISSING`).",
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 200
+                },
+                "sendingHours": {
+                  "description": "Whether this SMS waits for each recipient's sending hours.",
+                  "x-details": "`workspace` follows the workspace setting (the default), `always` waits even with it off, `never` sends whenever due. Transactional SMS never waits.",
+                  "type": "string",
+                  "enum": [
+                    "workspace",
+                    "always",
+                    "never"
+                  ]
+                },
+                "includeBrandName": {
+                  "description": "Whether a message from a number starts with the brand's name and a colon.",
+                  "x-details": "From a number, the message starts with the brand's name and a colon, as US carriers expect; false leaves it out. A sender ID already shows the brand. Default true.",
+                  "type": "boolean"
+                }
+              },
+              "additionalProperties": false,
+              "description": "The text message. Any part may be missing on a draft; going live needs a sender and a body."
+            },
+            "nextStep": {
+              "description": "The id of the step to run next; `null` ends the journey here.",
+              "x-details": "Omitted, the next step in `steps` runs (after the last one the journey ends). The last step of a branch should set `null`, or the enrollment continues into the steps that follow it.",
+              "anyOf": [
+                {
+                  "type": "string",
+                  "pattern": "^[a-z0-9][a-z0-9_-]{0,63}$",
+                  "examples": [
+                    "welcome-email"
+                  ]
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "onUnreachableStep": {
+              "description": "The id of the step to go to when the contact cannot receive this channel; unset skips the send.",
+              "type": "string",
+              "pattern": "^[a-z0-9][a-z0-9_-]{0,63}$",
+              "examples": [
+                "welcome-email"
+              ]
+            },
+            "onFailureStep": {
+              "description": "The id of the step to go to when the message cannot be queued because a plan limit is reached.",
+              "x-details": "Taken when the plan's sending allowance is used up or its marketing contacts are past the plan's limit (recorded `skipped`, reason `plan_limit_reached`); later delivery failures do not branch. Unset continues to `nextStep`.",
+              "type": "string",
+              "pattern": "^[a-z0-9][a-z0-9_-]{0,63}$",
+              "examples": [
+                "welcome-email"
+              ]
+            },
+            "transactional": {
+              "description": "A service text the contact needs whatever their marketing choices, such as a one-time code; not for promotions.",
+              "x-details": "Sent without SMS consent, opt-out text or brand name, not held by sending hours, quiet hours or message limits, as a transactional SMS is (an order shipped, a one-time code). Only a number that bounced or replied STOP is skipped. Not for promotions.",
+              "type": "boolean"
+            }
+          },
+          "required": [
+            "id",
+            "type",
+            "channel",
+            "content"
+          ],
+          "additionalProperties": false,
+          "title": "SMS send step"
         }
       ]
     },
@@ -5870,7 +7176,8 @@
           "examples": [
             "welcome-email"
           ],
-          "description": "The step's id, unique within the journey: transitions name it, and its metrics follow it across edits. Reusing a deleted step's id merges their metrics."
+          "description": "The step's id, unique within the journey.",
+          "x-details": "Transitions name it, and its metrics follow it across edits. Reusing a deleted step's id merges their metrics."
         },
         "name": {
           "description": "A label for the step, shown in metrics.",
@@ -5965,7 +7272,8 @@
           "examples": [
             "welcome-email"
           ],
-          "description": "The step's id, unique within the journey: transitions name it, and its metrics follow it across edits. Reusing a deleted step's id merges their metrics."
+          "description": "The step's id, unique within the journey.",
+          "x-details": "Transitions name it, and its metrics follow it across edits. Reusing a deleted step's id merges their metrics."
         },
         "name": {
           "description": "A label for the step, shown in metrics.",
@@ -6033,7 +7341,8 @@
           "examples": [
             "welcome-email"
           ],
-          "description": "The step's id, unique within the journey: transitions name it, and its metrics follow it across edits. Reusing a deleted step's id merges their metrics."
+          "description": "The step's id, unique within the journey.",
+          "x-details": "Transitions name it, and its metrics follow it across edits. Reusing a deleted step's id merges their metrics."
         },
         "name": {
           "description": "A label for the step, shown in metrics.",
@@ -6107,7 +7416,8 @@
           "examples": [
             "welcome-email"
           ],
-          "description": "The step's id, unique within the journey: transitions name it, and its metrics follow it across edits. Reusing a deleted step's id merges their metrics."
+          "description": "The step's id, unique within the journey.",
+          "x-details": "Transitions name it, and its metrics follow it across edits. Reusing a deleted step's id merges their metrics."
         },
         "name": {
           "description": "A label for the step, shown in metrics.",
@@ -6154,7 +7464,8 @@
             ],
             "additionalProperties": false
           },
-          "description": "Two to five paths whose shares add up to 100. A contact takes the same path each time it enters, until the shares change."
+          "description": "Two to five paths whose shares add up to 100.",
+          "x-details": "A contact takes the same path each time it enters, until the shares change."
         }
       },
       "required": [
@@ -6174,7 +7485,8 @@
           "examples": [
             "welcome-email"
           ],
-          "description": "The step's id, unique within the journey: transitions name it, and its metrics follow it across edits. Reusing a deleted step's id merges their metrics."
+          "description": "The step's id, unique within the journey.",
+          "x-details": "Transitions name it, and its metrics follow it across edits. Reusing a deleted step's id merges their metrics."
         },
         "name": {
           "description": "A label for the step, shown in metrics.",
@@ -6345,7 +7657,8 @@
           "description": "What this step does to the contact."
         },
         "nextStep": {
-          "description": "The id of the step to run next. Omitted, the next step in `steps` runs (after the last one the journey ends); `null` ends the journey here. The last step of a branch should set `null`, or the enrollment continues into the steps that follow it.",
+          "description": "The id of the step to run next; `null` ends the journey here.",
+          "x-details": "Omitted, the next step in `steps` runs (after the last one the journey ends). The last step of a branch should set `null`, or the enrollment continues into the steps that follow it.",
           "anyOf": [
             {
               "type": "string",
@@ -6425,6 +7738,21 @@
             ],
             "additionalProperties": false
           }
+        },
+        "matchTriggerProperty": {
+          "examples": [
+            "invoice_id"
+          ],
+          "description": "A property the event must share with the event that started the run.",
+          "x-details": "So paying invoice A does not end the run for invoice B. A run whose starting event lacks it is not ended by this exit.",
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "includeEarlierEvents": {
+          "description": "Also count a matching event from before the run started; needs `matchTriggerProperty`.",
+          "x-details": "Checked as the run would start and before each send: a payment that arrived before its failure then starts nothing and sends nothing.",
+          "type": "boolean"
         }
       },
       "required": [
@@ -6647,7 +7975,8 @@
           "examples": [
             "welcome-email"
           ],
-          "description": "The step's id, unique within the journey: transitions name it, and its metrics follow it across edits. Reusing a deleted step's id merges their metrics."
+          "description": "The step's id, unique within the journey.",
+          "x-details": "Transitions name it, and its metrics follow it across edits. Reusing a deleted step's id merges their metrics."
         },
         "name": {
           "description": "A label for the step, shown in metrics.",
@@ -6682,7 +8011,8 @@
               "description": "The attribute or date key (`trial_ends_at`), or the event property; a dotted path reads a nested one."
             },
             "offset": {
-              "description": "How far before (negative) or after the date; 3 days before is `{ \"value\": -3, \"unit\": \"days\" }`. At most 365 days either way.",
+              "description": "How far before (negative) or after the date to wait, at most 365 days either way.",
+              "x-details": "3 days before is `{ \"value\": -3, \"unit\": \"days\" }`.",
               "$ref": "#/components/schemas/SignedDuration"
             }
           },
@@ -6693,7 +8023,8 @@
           "additionalProperties": false
         },
         "businessDays": {
-          "description": "Wait this many working days instead, counted in the contact's local time and ending at the same time of day: the days of `window.days` when set, else Monday to Friday.",
+          "description": "Wait this many working days instead, counted in the contact's local time.",
+          "x-details": "The wait ends at the same time of day, counting the days of `window.days` when set, else Monday to Friday.",
           "type": "integer",
           "minimum": 1,
           "maximum": 260
@@ -6733,7 +8064,8 @@
           "additionalProperties": false
         },
         "nextStep": {
-          "description": "The id of the step to run next. Omitted, the next step in `steps` runs (after the last one the journey ends); `null` ends the journey here. The last step of a branch should set `null`, or the enrollment continues into the steps that follow it.",
+          "description": "The id of the step to run next; `null` ends the journey here.",
+          "x-details": "Omitted, the next step in `steps` runs (after the last one the journey ends). The last step of a branch should set `null`, or the enrollment continues into the steps that follow it.",
           "anyOf": [
             {
               "type": "string",
@@ -6764,7 +8096,8 @@
           "examples": [
             "welcome-email"
           ],
-          "description": "The step's id, unique within the journey: transitions name it, and its metrics follow it across edits. Reusing a deleted step's id merges their metrics."
+          "description": "The step's id, unique within the journey.",
+          "x-details": "Transitions name it, and its metrics follow it across edits. Reusing a deleted step's id merges their metrics."
         },
         "name": {
           "description": "A label for the step, shown in metrics.",
@@ -6904,7 +8237,8 @@
           "examples": [
             "welcome-email"
           ],
-          "description": "The step's id, unique within the journey: transitions name it, and its metrics follow it across edits. Reusing a deleted step's id merges their metrics."
+          "description": "The step's id, unique within the journey.",
+          "x-details": "Transitions name it, and its metrics follow it across edits. Reusing a deleted step's id merges their metrics."
         },
         "name": {
           "description": "A label for the step, shown in metrics.",
@@ -6942,7 +8276,8 @@
           "$ref": "#/components/schemas/Duration"
         },
         "nextStep": {
-          "description": "The id of the step to run next. Omitted, the next step in `steps` runs (after the last one the journey ends); `null` ends the journey here. The last step of a branch should set `null`, or the enrollment continues into the steps that follow it.",
+          "description": "The id of the step to run next; `null` ends the journey here.",
+          "x-details": "Omitted, the next step in `steps` runs (after the last one the journey ends). The last step of a branch should set `null`, or the enrollment continues into the steps that follow it.",
           "anyOf": [
             {
               "type": "string",
@@ -6974,7 +8309,8 @@
           "examples": [
             "welcome-email"
           ],
-          "description": "The step's id, unique within the journey: transitions name it, and its metrics follow it across edits. Reusing a deleted step's id merges their metrics."
+          "description": "The step's id, unique within the journey.",
+          "x-details": "Transitions name it, and its metrics follow it across edits. Reusing a deleted step's id merges their metrics."
         },
         "name": {
           "description": "A label for the step, shown in metrics.",
@@ -7030,13 +8366,58 @@
             },
             "templateSnapshot": {
               "$ref": "#/components/schemas/TemplateSnapshot"
+            },
+            "translations": {
+              "type": "object",
+              "propertyNames": {
+                "type": "string",
+                "maxLength": 35
+              },
+              "additionalProperties": {
+                "type": "object",
+                "properties": {
+                  "subject": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 998,
+                    "description": "The subject line. Merge tags are allowed."
+                  },
+                  "previewText": {
+                    "description": "Shown by inboxes after the subject. Merge tags are allowed; keep it near 100 characters.",
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 255
+                  },
+                  "html": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 512000,
+                    "description": "The HTML body. Rendered from the design when one is set."
+                  },
+                  "text": {
+                    "description": "The plain-text alternative.",
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 512000
+                  },
+                  "templateSnapshot": {
+                    "description": "This language's design; left out, it uses the main email's.",
+                    "$ref": "#/components/schemas/TemplateSnapshot"
+                  }
+                },
+                "additionalProperties": false
+              },
+              "maxProperties": 30,
+              "x-details": "Each contact gets the version for their `locale`: the exact tag first, then each shorter one (`fr-CA` takes `fr`), else the main email. A field a version leaves out is the main email's; the sender, reply-to, topic and tracking are always the main email's, and every A/B version shares the translations. Up to 30.",
+              "description": "The email in other languages, keyed by language tag (`fr`, `pt-BR`)."
             }
           },
           "additionalProperties": false,
           "description": "The email, as saved."
         },
         "nextStep": {
-          "description": "The id of the step to run next. Omitted, the next step in `steps` runs (after the last one the journey ends); `null` ends the journey here. The last step of a branch should set `null`, or the enrollment continues into the steps that follow it.",
+          "description": "The id of the step to run next; `null` ends the journey here.",
+          "x-details": "Omitted, the next step in `steps` runs (after the last one the journey ends). The last step of a branch should set `null`, or the enrollment continues into the steps that follow it.",
           "anyOf": [
             {
               "type": "string",
@@ -7059,7 +8440,8 @@
           ]
         },
         "onFailureStep": {
-          "description": "The id of the step to go to when the message cannot be queued because the plan's sending allowance is used up (recorded `skipped`, reason `plan_limit_reached`); later delivery failures do not branch. Unset continues to `nextStep`.",
+          "description": "The id of the step to go to when the message cannot be queued because a plan limit is reached.",
+          "x-details": "Taken when the plan's sending allowance is used up or its marketing contacts are past the plan's limit (recorded `skipped`, reason `plan_limit_reached`); later delivery failures do not branch. Unset continues to `nextStep`.",
           "type": "string",
           "pattern": "^[a-z0-9][a-z0-9_-]{0,63}$",
           "examples": [
@@ -7072,7 +8454,8 @@
           "format": "uuid"
         },
         "transactional": {
-          "description": "A service message the contact needs whatever their marketing choices (an order receipt, a booking reminder): sent without email consent or a topic, not held by quiet hours or message limits, with no unsubscribe link, as a transactional send is. Only an address that bounced, or marked transactional email as spam, is skipped. Not for promotions.",
+          "description": "A service message the contact needs whatever their marketing choices, such as an order receipt; not for promotions.",
+          "x-details": "Sent without email consent or a topic, not held by quiet hours or message limits, with no unsubscribe link, as a transactional send is (an order receipt, a password reset). Only an address that bounced, or marked transactional email as spam, is skipped. Not for promotions.",
           "type": "boolean"
         }
       },
@@ -7094,7 +8477,8 @@
           "examples": [
             "welcome-email"
           ],
-          "description": "The step's id, unique within the journey: transitions name it, and its metrics follow it across edits. Reusing a deleted step's id merges their metrics."
+          "description": "The step's id, unique within the journey.",
+          "x-details": "Transitions name it, and its metrics follow it across edits. Reusing a deleted step's id merges their metrics."
         },
         "name": {
           "description": "A label for the step, shown in metrics.",
@@ -7166,7 +8550,7 @@
                   "maxProperties": 10
                 },
                 "buttons": {
-                  "description": "Up to 2 action buttons.",
+                  "description": "Up to 2 action buttons. iPhones show them through a notification service extension.",
                   "minItems": 1,
                   "maxItems": 2,
                   "type": "array",
@@ -7215,15 +8599,22 @@
                   "$ref": "#/components/schemas/DurationOrZero"
                 },
                 "urgency": {
-                  "description": "`high` asks the push service to deliver promptly, even to a sleeping device; `normal` lets it wait for a good moment to save battery. Device settings and the app still decide whether and how it is shown. Unset, a transactional push is `high` and any other `normal`.",
+                  "description": "How urgently to deliver: `high` (the default) or `normal`.",
+                  "x-details": "`high` (the default) asks the push service to deliver promptly, even to a locked or sleeping device; `normal` lets it wait for a good moment to save battery, so a locked phone may show it only once woken. Device settings and the app still decide whether and how it is shown.",
                   "type": "string",
                   "enum": [
                     "high",
                     "normal"
                   ]
                 },
+                "translations": {
+                  "description": "The title and body in other languages, keyed by language tag.",
+                  "x-details": "Keys are language tags such as `fr` and `pt-BR`. Each device gets the one for its own language, as it last reported it: the exact tag first, then its language (`fr-CA` takes `fr`); a device that reported none, the contact's `locale`; otherwise the shared text. A translation replaces the title and body on every platform, overrides included, and in every A/B version. Merge tags work as in the shared text.",
+                  "$ref": "#/components/schemas/PushTranslations"
+                },
                 "overrides": {
-                  "description": "Fields that differ on one platform, each replacing the shared one there (a whole `data` map, not merged key by key). On iOS and Android `actionUrl` may be an app link such as `myapp://orders`; the shared one and the web one must be HTTPS.",
+                  "description": "Fields that differ on one platform, each replacing the shared one there.",
+                  "x-details": "A whole `data` map is replaced, not merged key by key. On iOS and Android `actionUrl` may be an app link such as `myapp://orders`; the shared one and the web one must be HTTPS.",
                   "type": "object",
                   "properties": {
                     "ios": {
@@ -7273,7 +8664,7 @@
                           "maxProperties": 10
                         },
                         "buttons": {
-                          "description": "Up to 2 action buttons.",
+                          "description": "Up to 2 action buttons. iPhones show them through a notification service extension.",
                           "minItems": 1,
                           "maxItems": 2,
                           "type": "array",
@@ -7322,7 +8713,8 @@
                           "$ref": "#/components/schemas/DurationOrZero"
                         },
                         "urgency": {
-                          "description": "`high` asks the push service to deliver promptly, even to a sleeping device; `normal` lets it wait for a good moment to save battery. Device settings and the app still decide whether and how it is shown. Unset, a transactional push is `high` and any other `normal`.",
+                          "description": "How urgently to deliver: `high` (the default) or `normal`.",
+                          "x-details": "`high` (the default) asks the push service to deliver promptly, even to a locked or sleeping device; `normal` lets it wait for a good moment to save battery, so a locked phone may show it only once woken. Device settings and the app still decide whether and how it is shown.",
                           "type": "string",
                           "enum": [
                             "high",
@@ -7393,7 +8785,7 @@
                           "maxProperties": 10
                         },
                         "buttons": {
-                          "description": "Up to 2 action buttons.",
+                          "description": "Up to 2 action buttons. iPhones show them through a notification service extension.",
                           "minItems": 1,
                           "maxItems": 2,
                           "type": "array",
@@ -7442,7 +8834,8 @@
                           "$ref": "#/components/schemas/DurationOrZero"
                         },
                         "urgency": {
-                          "description": "`high` asks the push service to deliver promptly, even to a sleeping device; `normal` lets it wait for a good moment to save battery. Device settings and the app still decide whether and how it is shown. Unset, a transactional push is `high` and any other `normal`.",
+                          "description": "How urgently to deliver: `high` (the default) or `normal`.",
+                          "x-details": "`high` (the default) asks the push service to deliver promptly, even to a locked or sleeping device; `normal` lets it wait for a good moment to save battery, so a locked phone may show it only once woken. Device settings and the app still decide whether and how it is shown.",
                           "type": "string",
                           "enum": [
                             "high",
@@ -7450,7 +8843,8 @@
                           ]
                         },
                         "channelId": {
-                          "description": "The Android notification channel to post in, which the app creates; it sets the sound and importance a person can tune, e.g. one for offers and one for orders.",
+                          "description": "The Android notification channel to post in.",
+                          "x-details": "Which the app creates; it sets the sound and importance a person can tune, e.g. one for offers and one for orders.",
                           "type": "string",
                           "pattern": "^[A-Za-z0-9_.-]{1,64}$"
                         }
@@ -7505,7 +8899,7 @@
                           "maxProperties": 10
                         },
                         "buttons": {
-                          "description": "Up to 2 action buttons.",
+                          "description": "Up to 2 action buttons. iPhones show them through a notification service extension.",
                           "minItems": 1,
                           "maxItems": 2,
                           "type": "array",
@@ -7554,7 +8948,8 @@
                           "$ref": "#/components/schemas/DurationOrZero"
                         },
                         "urgency": {
-                          "description": "`high` asks the push service to deliver promptly, even to a sleeping device; `normal` lets it wait for a good moment to save battery. Device settings and the app still decide whether and how it is shown. Unset, a transactional push is `high` and any other `normal`.",
+                          "description": "How urgently to deliver: `high` (the default) or `normal`.",
+                          "x-details": "`high` (the default) asks the push service to deliver promptly, even to a locked or sleeping device; `normal` lets it wait for a good moment to save battery, so a locked phone may show it only once woken. Device settings and the app still decide whether and how it is shown.",
                           "type": "string",
                           "enum": [
                             "high",
@@ -7575,7 +8970,8 @@
           "description": "The notification. Any part may be missing on a draft."
         },
         "nextStep": {
-          "description": "The id of the step to run next. Omitted, the next step in `steps` runs (after the last one the journey ends); `null` ends the journey here. The last step of a branch should set `null`, or the enrollment continues into the steps that follow it.",
+          "description": "The id of the step to run next; `null` ends the journey here.",
+          "x-details": "Omitted, the next step in `steps` runs (after the last one the journey ends). The last step of a branch should set `null`, or the enrollment continues into the steps that follow it.",
           "anyOf": [
             {
               "type": "string",
@@ -7598,7 +8994,8 @@
           ]
         },
         "onFailureStep": {
-          "description": "The id of the step to go to when the message cannot be queued because the plan's sending allowance is used up (recorded `skipped`, reason `plan_limit_reached`); later delivery failures do not branch. Unset continues to `nextStep`.",
+          "description": "The id of the step to go to when the message cannot be queued because a plan limit is reached.",
+          "x-details": "Taken when the plan's sending allowance is used up or its marketing contacts are past the plan's limit (recorded `skipped`, reason `plan_limit_reached`); later delivery failures do not branch. Unset continues to `nextStep`.",
           "type": "string",
           "pattern": "^[a-z0-9][a-z0-9_-]{0,63}$",
           "examples": [
@@ -7609,6 +9006,11 @@
           "description": "Sends only to contacts the topic reaches; unset sends to everyone with consent.",
           "type": "string",
           "format": "uuid"
+        },
+        "transactional": {
+          "description": "A service notification the contact needs whatever their marketing choices, such as a security alert; not for promotions.",
+          "x-details": "Sent to every device that allows notifications without push consent or a topic, not held by quiet hours or message limits, as a transactional push is (an order shipped, a security alert). Not for promotions.",
+          "type": "boolean"
         }
       },
       "required": [
@@ -7629,7 +9031,122 @@
           "examples": [
             "welcome-email"
           ],
-          "description": "The step's id, unique within the journey: transitions name it, and its metrics follow it across edits. Reusing a deleted step's id merges their metrics."
+          "description": "The step's id, unique within the journey.",
+          "x-details": "Transitions name it, and its metrics follow it across edits. Reusing a deleted step's id merges their metrics."
+        },
+        "name": {
+          "description": "A label for the step, shown in metrics.",
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 255
+        },
+        "type": {
+          "type": "string",
+          "const": "send"
+        },
+        "channel": {
+          "type": "string",
+          "const": "sms"
+        },
+        "content": {
+          "type": "object",
+          "properties": {
+            "senderId": {
+              "type": "string",
+              "format": "uuid",
+              "description": "The SMS sender, or sender group, to send from (`GET /sms-senders`, `GET /sms-sender-groups`)."
+            },
+            "body": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 1600,
+              "description": "The text, with the same `{{ \u2026 }}` merge tags as email. Up to 1,600 characters after rendering, never truncated."
+            },
+            "optOutText": {
+              "description": "The opt-out text appended after the body and counted in its length.",
+              "x-details": "Appended after the body and counted in its length. Unset, it is `Reply STOP to opt out` when every sender the message can go from acts on STOP, else `Opt out: {{ sms_opt_out_url }}`. It must contain `{{ sms_opt_out_url }}` unless every such sender acts on STOP (`SMS_OPT_OUT_MISSING`).",
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 200
+            },
+            "sendingHours": {
+              "description": "Whether this SMS waits for each recipient's sending hours.",
+              "x-details": "`workspace` follows the workspace setting (the default), `always` waits even with it off, `never` sends whenever due. Transactional SMS never waits.",
+              "type": "string",
+              "enum": [
+                "workspace",
+                "always",
+                "never"
+              ]
+            },
+            "includeBrandName": {
+              "description": "Whether a message from a number starts with the brand's name and a colon.",
+              "x-details": "From a number, the message starts with the brand's name and a colon, as US carriers expect; false leaves it out. A sender ID already shows the brand. Default true.",
+              "type": "boolean"
+            }
+          },
+          "additionalProperties": false,
+          "description": "The text message. Any part may be missing on a draft; going live needs a sender and a body."
+        },
+        "nextStep": {
+          "description": "The id of the step to run next; `null` ends the journey here.",
+          "x-details": "Omitted, the next step in `steps` runs (after the last one the journey ends). The last step of a branch should set `null`, or the enrollment continues into the steps that follow it.",
+          "anyOf": [
+            {
+              "type": "string",
+              "pattern": "^[a-z0-9][a-z0-9_-]{0,63}$",
+              "examples": [
+                "welcome-email"
+              ]
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "onUnreachableStep": {
+          "description": "The id of the step to go to when the contact cannot receive this channel; unset skips the send.",
+          "type": "string",
+          "pattern": "^[a-z0-9][a-z0-9_-]{0,63}$",
+          "examples": [
+            "welcome-email"
+          ]
+        },
+        "onFailureStep": {
+          "description": "The id of the step to go to when the message cannot be queued because a plan limit is reached.",
+          "x-details": "Taken when the plan's sending allowance is used up or its marketing contacts are past the plan's limit (recorded `skipped`, reason `plan_limit_reached`); later delivery failures do not branch. Unset continues to `nextStep`.",
+          "type": "string",
+          "pattern": "^[a-z0-9][a-z0-9_-]{0,63}$",
+          "examples": [
+            "welcome-email"
+          ]
+        },
+        "transactional": {
+          "description": "A service text the contact needs whatever their marketing choices, such as a one-time code; not for promotions.",
+          "x-details": "Sent without SMS consent, opt-out text or brand name, not held by sending hours, quiet hours or message limits, as a transactional SMS is (an order shipped, a one-time code). Only a number that bounced or replied STOP is skipped. Not for promotions.",
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "id",
+        "type",
+        "channel",
+        "content"
+      ],
+      "additionalProperties": false,
+      "title": "SMS send step"
+    },
+    {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^[a-z0-9][a-z0-9_-]{0,63}$",
+          "examples": [
+            "welcome-email"
+          ],
+          "description": "The step's id, unique within the journey.",
+          "x-details": "Transitions name it, and its metrics follow it across edits. Reusing a deleted step's id merges their metrics."
         },
         "name": {
           "description": "A label for the step, shown in metrics.",
@@ -7724,7 +9241,8 @@
           "examples": [
             "welcome-email"
           ],
-          "description": "The step's id, unique within the journey: transitions name it, and its metrics follow it across edits. Reusing a deleted step's id merges their metrics."
+          "description": "The step's id, unique within the journey.",
+          "x-details": "Transitions name it, and its metrics follow it across edits. Reusing a deleted step's id merges their metrics."
         },
         "name": {
           "description": "A label for the step, shown in metrics.",
@@ -7793,7 +9311,8 @@
           "examples": [
             "welcome-email"
           ],
-          "description": "The step's id, unique within the journey: transitions name it, and its metrics follow it across edits. Reusing a deleted step's id merges their metrics."
+          "description": "The step's id, unique within the journey.",
+          "x-details": "Transitions name it, and its metrics follow it across edits. Reusing a deleted step's id merges their metrics."
         },
         "name": {
           "description": "A label for the step, shown in metrics.",
@@ -7867,7 +9386,8 @@
           "examples": [
             "welcome-email"
           ],
-          "description": "The step's id, unique within the journey: transitions name it, and its metrics follow it across edits. Reusing a deleted step's id merges their metrics."
+          "description": "The step's id, unique within the journey.",
+          "x-details": "Transitions name it, and its metrics follow it across edits. Reusing a deleted step's id merges their metrics."
         },
         "name": {
           "description": "A label for the step, shown in metrics.",
@@ -7914,7 +9434,8 @@
             ],
             "additionalProperties": false
           },
-          "description": "Two to five paths whose shares add up to 100. A contact takes the same path each time it enters, until the shares change."
+          "description": "Two to five paths whose shares add up to 100.",
+          "x-details": "A contact takes the same path each time it enters, until the shares change."
         }
       },
       "required": [
@@ -7934,7 +9455,8 @@
           "examples": [
             "welcome-email"
           ],
-          "description": "The step's id, unique within the journey: transitions name it, and its metrics follow it across edits. Reusing a deleted step's id merges their metrics."
+          "description": "The step's id, unique within the journey.",
+          "x-details": "Transitions name it, and its metrics follow it across edits. Reusing a deleted step's id merges their metrics."
         },
         "name": {
           "description": "A label for the step, shown in metrics.",
@@ -8106,7 +9628,8 @@
           "description": "What this step does to the contact."
         },
         "nextStep": {
-          "description": "The id of the step to run next. Omitted, the next step in `steps` runs (after the last one the journey ends); `null` ends the journey here. The last step of a branch should set `null`, or the enrollment continues into the steps that follow it.",
+          "description": "The id of the step to run next; `null` ends the journey here.",
+          "x-details": "Omitted, the next step in `steps` runs (after the last one the journey ends). The last step of a branch should set `null`, or the enrollment continues into the steps that follow it.",
           "anyOf": [
             {
               "type": "string",
@@ -8186,6 +9709,21 @@
             ],
             "additionalProperties": false
           }
+        },
+        "matchTriggerProperty": {
+          "examples": [
+            "invoice_id"
+          ],
+          "description": "A property the event must share with the event that started the run.",
+          "x-details": "So paying invoice A does not end the run for invoice B. A run whose starting event lacks it is not ended by this exit.",
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "includeEarlierEvents": {
+          "description": "Also count a matching event from before the run started; needs `matchTriggerProperty`.",
+          "x-details": "Checked as the run would start and before each send: a payment that arrived before its failure then starts nothing and sends nothing.",
+          "type": "boolean"
         }
       },
       "required": [
@@ -8220,7 +9758,8 @@
           "examples": [
             "welcome-email"
           ],
-          "description": "The step's id, unique within the journey: transitions name it, and its metrics follow it across edits. Reusing a deleted step's id merges their metrics."
+          "description": "The step's id, unique within the journey.",
+          "x-details": "Transitions name it, and its metrics follow it across edits. Reusing a deleted step's id merges their metrics."
         },
         "name": {
           "description": "A label for the step, shown in metrics.",
@@ -8276,13 +9815,58 @@
             },
             "templateSnapshot": {
               "$ref": "#/components/schemas/TemplateSnapshotInput"
+            },
+            "translations": {
+              "type": "object",
+              "propertyNames": {
+                "type": "string",
+                "maxLength": 35
+              },
+              "additionalProperties": {
+                "type": "object",
+                "properties": {
+                  "subject": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 998,
+                    "description": "The subject line. Merge tags are allowed."
+                  },
+                  "previewText": {
+                    "description": "Shown by inboxes after the subject. Merge tags are allowed; keep it near 100 characters.",
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 255
+                  },
+                  "html": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 512000,
+                    "description": "The HTML body. Rendered from the design when one is set."
+                  },
+                  "text": {
+                    "description": "The plain-text alternative.",
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 512000
+                  },
+                  "templateSnapshot": {
+                    "description": "This language's design; left out, it uses the main email's.",
+                    "$ref": "#/components/schemas/TemplateSnapshotInput"
+                  }
+                },
+                "additionalProperties": false
+              },
+              "maxProperties": 30,
+              "x-details": "Each contact gets the version for their `locale`: the exact tag first, then each shorter one (`fr-CA` takes `fr`), else the main email. A field a version leaves out is the main email's; the sender, reply-to, topic and tracking are always the main email's, and every A/B version shares the translations. Up to 30.",
+              "description": "The email in other languages, keyed by language tag (`fr`, `pt-BR`)."
             }
           },
           "additionalProperties": false,
           "description": "The email. Any part may be missing on a draft; going live needs subject, sender and design."
         },
         "nextStep": {
-          "description": "The id of the step to run next. Omitted, the next step in `steps` runs (after the last one the journey ends); `null` ends the journey here. The last step of a branch should set `null`, or the enrollment continues into the steps that follow it.",
+          "description": "The id of the step to run next; `null` ends the journey here.",
+          "x-details": "Omitted, the next step in `steps` runs (after the last one the journey ends). The last step of a branch should set `null`, or the enrollment continues into the steps that follow it.",
           "anyOf": [
             {
               "type": "string",
@@ -8305,7 +9889,8 @@
           ]
         },
         "onFailureStep": {
-          "description": "The id of the step to go to when the message cannot be queued because the plan's sending allowance is used up (recorded `skipped`, reason `plan_limit_reached`); later delivery failures do not branch. Unset continues to `nextStep`.",
+          "description": "The id of the step to go to when the message cannot be queued because a plan limit is reached.",
+          "x-details": "Taken when the plan's sending allowance is used up or its marketing contacts are past the plan's limit (recorded `skipped`, reason `plan_limit_reached`); later delivery failures do not branch. Unset continues to `nextStep`.",
           "type": "string",
           "pattern": "^[a-z0-9][a-z0-9_-]{0,63}$",
           "examples": [
@@ -8318,7 +9903,8 @@
           "format": "uuid"
         },
         "transactional": {
-          "description": "A service message the contact needs whatever their marketing choices (an order receipt, a booking reminder): sent without email consent or a topic, not held by quiet hours or message limits, with no unsubscribe link, as a transactional send is. Only an address that bounced, or marked transactional email as spam, is skipped. Not for promotions.",
+          "description": "A service message the contact needs whatever their marketing choices, such as an order receipt; not for promotions.",
+          "x-details": "Sent without email consent or a topic, not held by quiet hours or message limits, with no unsubscribe link, as a transactional send is (an order receipt, a password reset). Only an address that bounced, or marked transactional email as spam, is skipped. Not for promotions.",
           "type": "boolean"
         }
       },
@@ -8340,7 +9926,8 @@
           "examples": [
             "welcome-email"
           ],
-          "description": "The step's id, unique within the journey: transitions name it, and its metrics follow it across edits. Reusing a deleted step's id merges their metrics."
+          "description": "The step's id, unique within the journey.",
+          "x-details": "Transitions name it, and its metrics follow it across edits. Reusing a deleted step's id merges their metrics."
         },
         "name": {
           "description": "A label for the step, shown in metrics.",
@@ -8412,7 +9999,7 @@
                   "maxProperties": 10
                 },
                 "buttons": {
-                  "description": "Up to 2 action buttons.",
+                  "description": "Up to 2 action buttons. iPhones show them through a notification service extension.",
                   "minItems": 1,
                   "maxItems": 2,
                   "type": "array",
@@ -8461,15 +10048,22 @@
                   "$ref": "#/components/schemas/DurationOrZeroInput"
                 },
                 "urgency": {
-                  "description": "`high` asks the push service to deliver promptly, even to a sleeping device; `normal` lets it wait for a good moment to save battery. Device settings and the app still decide whether and how it is shown. Unset, a transactional push is `high` and any other `normal`.",
+                  "description": "How urgently to deliver: `high` (the default) or `normal`.",
+                  "x-details": "`high` (the default) asks the push service to deliver promptly, even to a locked or sleeping device; `normal` lets it wait for a good moment to save battery, so a locked phone may show it only once woken. Device settings and the app still decide whether and how it is shown.",
                   "type": "string",
                   "enum": [
                     "high",
                     "normal"
                   ]
                 },
+                "translations": {
+                  "description": "The title and body in other languages, keyed by language tag.",
+                  "x-details": "Keys are language tags such as `fr` and `pt-BR`. Each device gets the one for its own language, as it last reported it: the exact tag first, then its language (`fr-CA` takes `fr`); a device that reported none, the contact's `locale`; otherwise the shared text. A translation replaces the title and body on every platform, overrides included, and in every A/B version. Merge tags work as in the shared text.",
+                  "$ref": "#/components/schemas/PushTranslationsInput"
+                },
                 "overrides": {
-                  "description": "Fields that differ on one platform, each replacing the shared one there (a whole `data` map, not merged key by key). On iOS and Android `actionUrl` may be an app link such as `myapp://orders`; the shared one and the web one must be HTTPS.",
+                  "description": "Fields that differ on one platform, each replacing the shared one there.",
+                  "x-details": "A whole `data` map is replaced, not merged key by key. On iOS and Android `actionUrl` may be an app link such as `myapp://orders`; the shared one and the web one must be HTTPS.",
                   "type": "object",
                   "properties": {
                     "ios": {
@@ -8519,7 +10113,7 @@
                           "maxProperties": 10
                         },
                         "buttons": {
-                          "description": "Up to 2 action buttons.",
+                          "description": "Up to 2 action buttons. iPhones show them through a notification service extension.",
                           "minItems": 1,
                           "maxItems": 2,
                           "type": "array",
@@ -8568,7 +10162,8 @@
                           "$ref": "#/components/schemas/DurationOrZeroInput"
                         },
                         "urgency": {
-                          "description": "`high` asks the push service to deliver promptly, even to a sleeping device; `normal` lets it wait for a good moment to save battery. Device settings and the app still decide whether and how it is shown. Unset, a transactional push is `high` and any other `normal`.",
+                          "description": "How urgently to deliver: `high` (the default) or `normal`.",
+                          "x-details": "`high` (the default) asks the push service to deliver promptly, even to a locked or sleeping device; `normal` lets it wait for a good moment to save battery, so a locked phone may show it only once woken. Device settings and the app still decide whether and how it is shown.",
                           "type": "string",
                           "enum": [
                             "high",
@@ -8639,7 +10234,7 @@
                           "maxProperties": 10
                         },
                         "buttons": {
-                          "description": "Up to 2 action buttons.",
+                          "description": "Up to 2 action buttons. iPhones show them through a notification service extension.",
                           "minItems": 1,
                           "maxItems": 2,
                           "type": "array",
@@ -8688,7 +10283,8 @@
                           "$ref": "#/components/schemas/DurationOrZeroInput"
                         },
                         "urgency": {
-                          "description": "`high` asks the push service to deliver promptly, even to a sleeping device; `normal` lets it wait for a good moment to save battery. Device settings and the app still decide whether and how it is shown. Unset, a transactional push is `high` and any other `normal`.",
+                          "description": "How urgently to deliver: `high` (the default) or `normal`.",
+                          "x-details": "`high` (the default) asks the push service to deliver promptly, even to a locked or sleeping device; `normal` lets it wait for a good moment to save battery, so a locked phone may show it only once woken. Device settings and the app still decide whether and how it is shown.",
                           "type": "string",
                           "enum": [
                             "high",
@@ -8696,7 +10292,8 @@
                           ]
                         },
                         "channelId": {
-                          "description": "The Android notification channel to post in, which the app creates; it sets the sound and importance a person can tune, e.g. one for offers and one for orders.",
+                          "description": "The Android notification channel to post in.",
+                          "x-details": "Which the app creates; it sets the sound and importance a person can tune, e.g. one for offers and one for orders.",
                           "type": "string",
                           "pattern": "^[A-Za-z0-9_.-]{1,64}$"
                         }
@@ -8751,7 +10348,7 @@
                           "maxProperties": 10
                         },
                         "buttons": {
-                          "description": "Up to 2 action buttons.",
+                          "description": "Up to 2 action buttons. iPhones show them through a notification service extension.",
                           "minItems": 1,
                           "maxItems": 2,
                           "type": "array",
@@ -8800,7 +10397,8 @@
                           "$ref": "#/components/schemas/DurationOrZeroInput"
                         },
                         "urgency": {
-                          "description": "`high` asks the push service to deliver promptly, even to a sleeping device; `normal` lets it wait for a good moment to save battery. Device settings and the app still decide whether and how it is shown. Unset, a transactional push is `high` and any other `normal`.",
+                          "description": "How urgently to deliver: `high` (the default) or `normal`.",
+                          "x-details": "`high` (the default) asks the push service to deliver promptly, even to a locked or sleeping device; `normal` lets it wait for a good moment to save battery, so a locked phone may show it only once woken. Device settings and the app still decide whether and how it is shown.",
                           "type": "string",
                           "enum": [
                             "high",
@@ -8821,7 +10419,8 @@
           "description": "The notification. Any part may be missing on a draft."
         },
         "nextStep": {
-          "description": "The id of the step to run next. Omitted, the next step in `steps` runs (after the last one the journey ends); `null` ends the journey here. The last step of a branch should set `null`, or the enrollment continues into the steps that follow it.",
+          "description": "The id of the step to run next; `null` ends the journey here.",
+          "x-details": "Omitted, the next step in `steps` runs (after the last one the journey ends). The last step of a branch should set `null`, or the enrollment continues into the steps that follow it.",
           "anyOf": [
             {
               "type": "string",
@@ -8844,7 +10443,8 @@
           ]
         },
         "onFailureStep": {
-          "description": "The id of the step to go to when the message cannot be queued because the plan's sending allowance is used up (recorded `skipped`, reason `plan_limit_reached`); later delivery failures do not branch. Unset continues to `nextStep`.",
+          "description": "The id of the step to go to when the message cannot be queued because a plan limit is reached.",
+          "x-details": "Taken when the plan's sending allowance is used up or its marketing contacts are past the plan's limit (recorded `skipped`, reason `plan_limit_reached`); later delivery failures do not branch. Unset continues to `nextStep`.",
           "type": "string",
           "pattern": "^[a-z0-9][a-z0-9_-]{0,63}$",
           "examples": [
@@ -8855,6 +10455,11 @@
           "description": "Sends only to contacts the topic reaches; unset sends to everyone with consent.",
           "type": "string",
           "format": "uuid"
+        },
+        "transactional": {
+          "description": "A service notification the contact needs whatever their marketing choices, such as a security alert; not for promotions.",
+          "x-details": "Sent to every device that allows notifications without push consent or a topic, not held by quiet hours or message limits, as a transactional push is (an order shipped, a security alert). Not for promotions.",
+          "type": "boolean"
         }
       },
       "required": [
@@ -8865,6 +10470,120 @@
       ],
       "additionalProperties": false,
       "title": "Push send step"
+    },
+    {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^[a-z0-9][a-z0-9_-]{0,63}$",
+          "examples": [
+            "welcome-email"
+          ],
+          "description": "The step's id, unique within the journey.",
+          "x-details": "Transitions name it, and its metrics follow it across edits. Reusing a deleted step's id merges their metrics."
+        },
+        "name": {
+          "description": "A label for the step, shown in metrics.",
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 255
+        },
+        "type": {
+          "type": "string",
+          "const": "send"
+        },
+        "channel": {
+          "type": "string",
+          "const": "sms"
+        },
+        "content": {
+          "type": "object",
+          "properties": {
+            "senderId": {
+              "type": "string",
+              "format": "uuid",
+              "description": "The SMS sender, or sender group, to send from (`GET /sms-senders`, `GET /sms-sender-groups`)."
+            },
+            "body": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 1600,
+              "description": "The text, with the same `{{ \u2026 }}` merge tags as email. Up to 1,600 characters after rendering, never truncated."
+            },
+            "optOutText": {
+              "description": "The opt-out text appended after the body and counted in its length.",
+              "x-details": "Appended after the body and counted in its length. Unset, it is `Reply STOP to opt out` when every sender the message can go from acts on STOP, else `Opt out: {{ sms_opt_out_url }}`. It must contain `{{ sms_opt_out_url }}` unless every such sender acts on STOP (`SMS_OPT_OUT_MISSING`).",
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 200
+            },
+            "sendingHours": {
+              "description": "Whether this SMS waits for each recipient's sending hours.",
+              "x-details": "`workspace` follows the workspace setting (the default), `always` waits even with it off, `never` sends whenever due. Transactional SMS never waits.",
+              "type": "string",
+              "enum": [
+                "workspace",
+                "always",
+                "never"
+              ]
+            },
+            "includeBrandName": {
+              "description": "Whether a message from a number starts with the brand's name and a colon.",
+              "x-details": "From a number, the message starts with the brand's name and a colon, as US carriers expect; false leaves it out. A sender ID already shows the brand. Default true.",
+              "type": "boolean"
+            }
+          },
+          "additionalProperties": false,
+          "description": "The text message. Any part may be missing on a draft; going live needs a sender and a body."
+        },
+        "nextStep": {
+          "description": "The id of the step to run next; `null` ends the journey here.",
+          "x-details": "Omitted, the next step in `steps` runs (after the last one the journey ends). The last step of a branch should set `null`, or the enrollment continues into the steps that follow it.",
+          "anyOf": [
+            {
+              "type": "string",
+              "pattern": "^[a-z0-9][a-z0-9_-]{0,63}$",
+              "examples": [
+                "welcome-email"
+              ]
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "onUnreachableStep": {
+          "description": "The id of the step to go to when the contact cannot receive this channel; unset skips the send.",
+          "type": "string",
+          "pattern": "^[a-z0-9][a-z0-9_-]{0,63}$",
+          "examples": [
+            "welcome-email"
+          ]
+        },
+        "onFailureStep": {
+          "description": "The id of the step to go to when the message cannot be queued because a plan limit is reached.",
+          "x-details": "Taken when the plan's sending allowance is used up or its marketing contacts are past the plan's limit (recorded `skipped`, reason `plan_limit_reached`); later delivery failures do not branch. Unset continues to `nextStep`.",
+          "type": "string",
+          "pattern": "^[a-z0-9][a-z0-9_-]{0,63}$",
+          "examples": [
+            "welcome-email"
+          ]
+        },
+        "transactional": {
+          "description": "A service text the contact needs whatever their marketing choices, such as a one-time code; not for promotions.",
+          "x-details": "Sent without SMS consent, opt-out text or brand name, not held by sending hours, quiet hours or message limits, as a transactional SMS is (an order shipped, a one-time code). Only a number that bounced or replied STOP is skipped. Not for promotions.",
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "id",
+        "type",
+        "channel",
+        "content"
+      ],
+      "additionalProperties": false,
+      "title": "SMS send step"
     }
   ],
   "UpdateJourneyInputStepsItemActionStepActionSetAttributeValue": [
@@ -9056,7 +10775,8 @@
           "examples": [
             "welcome-email"
           ],
-          "description": "The step's id, unique within the journey: transitions name it, and its metrics follow it across edits. Reusing a deleted step's id merges their metrics."
+          "description": "The step's id, unique within the journey.",
+          "x-details": "Transitions name it, and its metrics follow it across edits. Reusing a deleted step's id merges their metrics."
         },
         "name": {
           "description": "A label for the step, shown in metrics.",
@@ -9091,7 +10811,8 @@
               "description": "The attribute or date key (`trial_ends_at`), or the event property; a dotted path reads a nested one."
             },
             "offset": {
-              "description": "How far before (negative) or after the date; 3 days before is `{ \"value\": -3, \"unit\": \"days\" }`. At most 365 days either way.",
+              "description": "How far before (negative) or after the date to wait, at most 365 days either way.",
+              "x-details": "3 days before is `{ \"value\": -3, \"unit\": \"days\" }`.",
               "$ref": "#/components/schemas/SignedDurationInput"
             }
           },
@@ -9102,7 +10823,8 @@
           "additionalProperties": false
         },
         "businessDays": {
-          "description": "Wait this many working days instead, counted in the contact's local time and ending at the same time of day: the days of `window.days` when set, else Monday to Friday.",
+          "description": "Wait this many working days instead, counted in the contact's local time.",
+          "x-details": "The wait ends at the same time of day, counting the days of `window.days` when set, else Monday to Friday.",
           "type": "integer",
           "minimum": 1,
           "maximum": 260
@@ -9142,7 +10864,8 @@
           "additionalProperties": false
         },
         "nextStep": {
-          "description": "The id of the step to run next. Omitted, the next step in `steps` runs (after the last one the journey ends); `null` ends the journey here. The last step of a branch should set `null`, or the enrollment continues into the steps that follow it.",
+          "description": "The id of the step to run next; `null` ends the journey here.",
+          "x-details": "Omitted, the next step in `steps` runs (after the last one the journey ends). The last step of a branch should set `null`, or the enrollment continues into the steps that follow it.",
           "anyOf": [
             {
               "type": "string",
@@ -9173,7 +10896,8 @@
           "examples": [
             "welcome-email"
           ],
-          "description": "The step's id, unique within the journey: transitions name it, and its metrics follow it across edits. Reusing a deleted step's id merges their metrics."
+          "description": "The step's id, unique within the journey.",
+          "x-details": "Transitions name it, and its metrics follow it across edits. Reusing a deleted step's id merges their metrics."
         },
         "name": {
           "description": "A label for the step, shown in metrics.",
@@ -9312,7 +11036,8 @@
           "examples": [
             "welcome-email"
           ],
-          "description": "The step's id, unique within the journey: transitions name it, and its metrics follow it across edits. Reusing a deleted step's id merges their metrics."
+          "description": "The step's id, unique within the journey.",
+          "x-details": "Transitions name it, and its metrics follow it across edits. Reusing a deleted step's id merges their metrics."
         },
         "name": {
           "description": "A label for the step, shown in metrics.",
@@ -9349,7 +11074,8 @@
           "$ref": "#/components/schemas/DurationInput"
         },
         "nextStep": {
-          "description": "The id of the step to run next. Omitted, the next step in `steps` runs (after the last one the journey ends); `null` ends the journey here. The last step of a branch should set `null`, or the enrollment continues into the steps that follow it.",
+          "description": "The id of the step to run next; `null` ends the journey here.",
+          "x-details": "Omitted, the next step in `steps` runs (after the last one the journey ends). The last step of a branch should set `null`, or the enrollment continues into the steps that follow it.",
           "anyOf": [
             {
               "type": "string",
@@ -9383,7 +11109,8 @@
               "examples": [
                 "welcome-email"
               ],
-              "description": "The step's id, unique within the journey: transitions name it, and its metrics follow it across edits. Reusing a deleted step's id merges their metrics."
+              "description": "The step's id, unique within the journey.",
+              "x-details": "Transitions name it, and its metrics follow it across edits. Reusing a deleted step's id merges their metrics."
             },
             "name": {
               "description": "A label for the step, shown in metrics.",
@@ -9439,13 +11166,58 @@
                 },
                 "templateSnapshot": {
                   "$ref": "#/components/schemas/TemplateSnapshotInput"
+                },
+                "translations": {
+                  "type": "object",
+                  "propertyNames": {
+                    "type": "string",
+                    "maxLength": 35
+                  },
+                  "additionalProperties": {
+                    "type": "object",
+                    "properties": {
+                      "subject": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 998,
+                        "description": "The subject line. Merge tags are allowed."
+                      },
+                      "previewText": {
+                        "description": "Shown by inboxes after the subject. Merge tags are allowed; keep it near 100 characters.",
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 255
+                      },
+                      "html": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 512000,
+                        "description": "The HTML body. Rendered from the design when one is set."
+                      },
+                      "text": {
+                        "description": "The plain-text alternative.",
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 512000
+                      },
+                      "templateSnapshot": {
+                        "description": "This language's design; left out, it uses the main email's.",
+                        "$ref": "#/components/schemas/TemplateSnapshotInput"
+                      }
+                    },
+                    "additionalProperties": false
+                  },
+                  "maxProperties": 30,
+                  "x-details": "Each contact gets the version for their `locale`: the exact tag first, then each shorter one (`fr-CA` takes `fr`), else the main email. A field a version leaves out is the main email's; the sender, reply-to, topic and tracking are always the main email's, and every A/B version shares the translations. Up to 30.",
+                  "description": "The email in other languages, keyed by language tag (`fr`, `pt-BR`)."
                 }
               },
               "additionalProperties": false,
               "description": "The email. Any part may be missing on a draft; going live needs subject, sender and design."
             },
             "nextStep": {
-              "description": "The id of the step to run next. Omitted, the next step in `steps` runs (after the last one the journey ends); `null` ends the journey here. The last step of a branch should set `null`, or the enrollment continues into the steps that follow it.",
+              "description": "The id of the step to run next; `null` ends the journey here.",
+              "x-details": "Omitted, the next step in `steps` runs (after the last one the journey ends). The last step of a branch should set `null`, or the enrollment continues into the steps that follow it.",
               "anyOf": [
                 {
                   "type": "string",
@@ -9468,7 +11240,8 @@
               ]
             },
             "onFailureStep": {
-              "description": "The id of the step to go to when the message cannot be queued because the plan's sending allowance is used up (recorded `skipped`, reason `plan_limit_reached`); later delivery failures do not branch. Unset continues to `nextStep`.",
+              "description": "The id of the step to go to when the message cannot be queued because a plan limit is reached.",
+              "x-details": "Taken when the plan's sending allowance is used up or its marketing contacts are past the plan's limit (recorded `skipped`, reason `plan_limit_reached`); later delivery failures do not branch. Unset continues to `nextStep`.",
               "type": "string",
               "pattern": "^[a-z0-9][a-z0-9_-]{0,63}$",
               "examples": [
@@ -9481,7 +11254,8 @@
               "format": "uuid"
             },
             "transactional": {
-              "description": "A service message the contact needs whatever their marketing choices (an order receipt, a booking reminder): sent without email consent or a topic, not held by quiet hours or message limits, with no unsubscribe link, as a transactional send is. Only an address that bounced, or marked transactional email as spam, is skipped. Not for promotions.",
+              "description": "A service message the contact needs whatever their marketing choices, such as an order receipt; not for promotions.",
+              "x-details": "Sent without email consent or a topic, not held by quiet hours or message limits, with no unsubscribe link, as a transactional send is (an order receipt, a password reset). Only an address that bounced, or marked transactional email as spam, is skipped. Not for promotions.",
               "type": "boolean"
             }
           },
@@ -9503,7 +11277,8 @@
               "examples": [
                 "welcome-email"
               ],
-              "description": "The step's id, unique within the journey: transitions name it, and its metrics follow it across edits. Reusing a deleted step's id merges their metrics."
+              "description": "The step's id, unique within the journey.",
+              "x-details": "Transitions name it, and its metrics follow it across edits. Reusing a deleted step's id merges their metrics."
             },
             "name": {
               "description": "A label for the step, shown in metrics.",
@@ -9575,7 +11350,7 @@
                       "maxProperties": 10
                     },
                     "buttons": {
-                      "description": "Up to 2 action buttons.",
+                      "description": "Up to 2 action buttons. iPhones show them through a notification service extension.",
                       "minItems": 1,
                       "maxItems": 2,
                       "type": "array",
@@ -9624,15 +11399,22 @@
                       "$ref": "#/components/schemas/DurationOrZeroInput"
                     },
                     "urgency": {
-                      "description": "`high` asks the push service to deliver promptly, even to a sleeping device; `normal` lets it wait for a good moment to save battery. Device settings and the app still decide whether and how it is shown. Unset, a transactional push is `high` and any other `normal`.",
+                      "description": "How urgently to deliver: `high` (the default) or `normal`.",
+                      "x-details": "`high` (the default) asks the push service to deliver promptly, even to a locked or sleeping device; `normal` lets it wait for a good moment to save battery, so a locked phone may show it only once woken. Device settings and the app still decide whether and how it is shown.",
                       "type": "string",
                       "enum": [
                         "high",
                         "normal"
                       ]
                     },
+                    "translations": {
+                      "description": "The title and body in other languages, keyed by language tag.",
+                      "x-details": "Keys are language tags such as `fr` and `pt-BR`. Each device gets the one for its own language, as it last reported it: the exact tag first, then its language (`fr-CA` takes `fr`); a device that reported none, the contact's `locale`; otherwise the shared text. A translation replaces the title and body on every platform, overrides included, and in every A/B version. Merge tags work as in the shared text.",
+                      "$ref": "#/components/schemas/PushTranslationsInput"
+                    },
                     "overrides": {
-                      "description": "Fields that differ on one platform, each replacing the shared one there (a whole `data` map, not merged key by key). On iOS and Android `actionUrl` may be an app link such as `myapp://orders`; the shared one and the web one must be HTTPS.",
+                      "description": "Fields that differ on one platform, each replacing the shared one there.",
+                      "x-details": "A whole `data` map is replaced, not merged key by key. On iOS and Android `actionUrl` may be an app link such as `myapp://orders`; the shared one and the web one must be HTTPS.",
                       "type": "object",
                       "properties": {
                         "ios": {
@@ -9682,7 +11464,7 @@
                               "maxProperties": 10
                             },
                             "buttons": {
-                              "description": "Up to 2 action buttons.",
+                              "description": "Up to 2 action buttons. iPhones show them through a notification service extension.",
                               "minItems": 1,
                               "maxItems": 2,
                               "type": "array",
@@ -9731,7 +11513,8 @@
                               "$ref": "#/components/schemas/DurationOrZeroInput"
                             },
                             "urgency": {
-                              "description": "`high` asks the push service to deliver promptly, even to a sleeping device; `normal` lets it wait for a good moment to save battery. Device settings and the app still decide whether and how it is shown. Unset, a transactional push is `high` and any other `normal`.",
+                              "description": "How urgently to deliver: `high` (the default) or `normal`.",
+                              "x-details": "`high` (the default) asks the push service to deliver promptly, even to a locked or sleeping device; `normal` lets it wait for a good moment to save battery, so a locked phone may show it only once woken. Device settings and the app still decide whether and how it is shown.",
                               "type": "string",
                               "enum": [
                                 "high",
@@ -9802,7 +11585,7 @@
                               "maxProperties": 10
                             },
                             "buttons": {
-                              "description": "Up to 2 action buttons.",
+                              "description": "Up to 2 action buttons. iPhones show them through a notification service extension.",
                               "minItems": 1,
                               "maxItems": 2,
                               "type": "array",
@@ -9851,7 +11634,8 @@
                               "$ref": "#/components/schemas/DurationOrZeroInput"
                             },
                             "urgency": {
-                              "description": "`high` asks the push service to deliver promptly, even to a sleeping device; `normal` lets it wait for a good moment to save battery. Device settings and the app still decide whether and how it is shown. Unset, a transactional push is `high` and any other `normal`.",
+                              "description": "How urgently to deliver: `high` (the default) or `normal`.",
+                              "x-details": "`high` (the default) asks the push service to deliver promptly, even to a locked or sleeping device; `normal` lets it wait for a good moment to save battery, so a locked phone may show it only once woken. Device settings and the app still decide whether and how it is shown.",
                               "type": "string",
                               "enum": [
                                 "high",
@@ -9859,7 +11643,8 @@
                               ]
                             },
                             "channelId": {
-                              "description": "The Android notification channel to post in, which the app creates; it sets the sound and importance a person can tune, e.g. one for offers and one for orders.",
+                              "description": "The Android notification channel to post in.",
+                              "x-details": "Which the app creates; it sets the sound and importance a person can tune, e.g. one for offers and one for orders.",
                               "type": "string",
                               "pattern": "^[A-Za-z0-9_.-]{1,64}$"
                             }
@@ -9914,7 +11699,7 @@
                               "maxProperties": 10
                             },
                             "buttons": {
-                              "description": "Up to 2 action buttons.",
+                              "description": "Up to 2 action buttons. iPhones show them through a notification service extension.",
                               "minItems": 1,
                               "maxItems": 2,
                               "type": "array",
@@ -9963,7 +11748,8 @@
                               "$ref": "#/components/schemas/DurationOrZeroInput"
                             },
                             "urgency": {
-                              "description": "`high` asks the push service to deliver promptly, even to a sleeping device; `normal` lets it wait for a good moment to save battery. Device settings and the app still decide whether and how it is shown. Unset, a transactional push is `high` and any other `normal`.",
+                              "description": "How urgently to deliver: `high` (the default) or `normal`.",
+                              "x-details": "`high` (the default) asks the push service to deliver promptly, even to a locked or sleeping device; `normal` lets it wait for a good moment to save battery, so a locked phone may show it only once woken. Device settings and the app still decide whether and how it is shown.",
                               "type": "string",
                               "enum": [
                                 "high",
@@ -9984,7 +11770,8 @@
               "description": "The notification. Any part may be missing on a draft."
             },
             "nextStep": {
-              "description": "The id of the step to run next. Omitted, the next step in `steps` runs (after the last one the journey ends); `null` ends the journey here. The last step of a branch should set `null`, or the enrollment continues into the steps that follow it.",
+              "description": "The id of the step to run next; `null` ends the journey here.",
+              "x-details": "Omitted, the next step in `steps` runs (after the last one the journey ends). The last step of a branch should set `null`, or the enrollment continues into the steps that follow it.",
               "anyOf": [
                 {
                   "type": "string",
@@ -10007,7 +11794,8 @@
               ]
             },
             "onFailureStep": {
-              "description": "The id of the step to go to when the message cannot be queued because the plan's sending allowance is used up (recorded `skipped`, reason `plan_limit_reached`); later delivery failures do not branch. Unset continues to `nextStep`.",
+              "description": "The id of the step to go to when the message cannot be queued because a plan limit is reached.",
+              "x-details": "Taken when the plan's sending allowance is used up or its marketing contacts are past the plan's limit (recorded `skipped`, reason `plan_limit_reached`); later delivery failures do not branch. Unset continues to `nextStep`.",
               "type": "string",
               "pattern": "^[a-z0-9][a-z0-9_-]{0,63}$",
               "examples": [
@@ -10018,6 +11806,11 @@
               "description": "Sends only to contacts the topic reaches; unset sends to everyone with consent.",
               "type": "string",
               "format": "uuid"
+            },
+            "transactional": {
+              "description": "A service notification the contact needs whatever their marketing choices, such as a security alert; not for promotions.",
+              "x-details": "Sent to every device that allows notifications without push consent or a topic, not held by quiet hours or message limits, as a transactional push is (an order shipped, a security alert). Not for promotions.",
+              "type": "boolean"
             }
           },
           "required": [
@@ -10028,6 +11821,120 @@
           ],
           "additionalProperties": false,
           "title": "Push send step"
+        },
+        {
+          "type": "object",
+          "properties": {
+            "id": {
+              "type": "string",
+              "pattern": "^[a-z0-9][a-z0-9_-]{0,63}$",
+              "examples": [
+                "welcome-email"
+              ],
+              "description": "The step's id, unique within the journey.",
+              "x-details": "Transitions name it, and its metrics follow it across edits. Reusing a deleted step's id merges their metrics."
+            },
+            "name": {
+              "description": "A label for the step, shown in metrics.",
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 255
+            },
+            "type": {
+              "type": "string",
+              "const": "send"
+            },
+            "channel": {
+              "type": "string",
+              "const": "sms"
+            },
+            "content": {
+              "type": "object",
+              "properties": {
+                "senderId": {
+                  "type": "string",
+                  "format": "uuid",
+                  "description": "The SMS sender, or sender group, to send from (`GET /sms-senders`, `GET /sms-sender-groups`)."
+                },
+                "body": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 1600,
+                  "description": "The text, with the same `{{ \u2026 }}` merge tags as email. Up to 1,600 characters after rendering, never truncated."
+                },
+                "optOutText": {
+                  "description": "The opt-out text appended after the body and counted in its length.",
+                  "x-details": "Appended after the body and counted in its length. Unset, it is `Reply STOP to opt out` when every sender the message can go from acts on STOP, else `Opt out: {{ sms_opt_out_url }}`. It must contain `{{ sms_opt_out_url }}` unless every such sender acts on STOP (`SMS_OPT_OUT_MISSING`).",
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 200
+                },
+                "sendingHours": {
+                  "description": "Whether this SMS waits for each recipient's sending hours.",
+                  "x-details": "`workspace` follows the workspace setting (the default), `always` waits even with it off, `never` sends whenever due. Transactional SMS never waits.",
+                  "type": "string",
+                  "enum": [
+                    "workspace",
+                    "always",
+                    "never"
+                  ]
+                },
+                "includeBrandName": {
+                  "description": "Whether a message from a number starts with the brand's name and a colon.",
+                  "x-details": "From a number, the message starts with the brand's name and a colon, as US carriers expect; false leaves it out. A sender ID already shows the brand. Default true.",
+                  "type": "boolean"
+                }
+              },
+              "additionalProperties": false,
+              "description": "The text message. Any part may be missing on a draft; going live needs a sender and a body."
+            },
+            "nextStep": {
+              "description": "The id of the step to run next; `null` ends the journey here.",
+              "x-details": "Omitted, the next step in `steps` runs (after the last one the journey ends). The last step of a branch should set `null`, or the enrollment continues into the steps that follow it.",
+              "anyOf": [
+                {
+                  "type": "string",
+                  "pattern": "^[a-z0-9][a-z0-9_-]{0,63}$",
+                  "examples": [
+                    "welcome-email"
+                  ]
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "onUnreachableStep": {
+              "description": "The id of the step to go to when the contact cannot receive this channel; unset skips the send.",
+              "type": "string",
+              "pattern": "^[a-z0-9][a-z0-9_-]{0,63}$",
+              "examples": [
+                "welcome-email"
+              ]
+            },
+            "onFailureStep": {
+              "description": "The id of the step to go to when the message cannot be queued because a plan limit is reached.",
+              "x-details": "Taken when the plan's sending allowance is used up or its marketing contacts are past the plan's limit (recorded `skipped`, reason `plan_limit_reached`); later delivery failures do not branch. Unset continues to `nextStep`.",
+              "type": "string",
+              "pattern": "^[a-z0-9][a-z0-9_-]{0,63}$",
+              "examples": [
+                "welcome-email"
+              ]
+            },
+            "transactional": {
+              "description": "A service text the contact needs whatever their marketing choices, such as a one-time code; not for promotions.",
+              "x-details": "Sent without SMS consent, opt-out text or brand name, not held by sending hours, quiet hours or message limits, as a transactional SMS is (an order shipped, a one-time code). Only a number that bounced or replied STOP is skipped. Not for promotions.",
+              "type": "boolean"
+            }
+          },
+          "required": [
+            "id",
+            "type",
+            "channel",
+            "content"
+          ],
+          "additionalProperties": false,
+          "title": "SMS send step"
         }
       ]
     },
@@ -10040,7 +11947,8 @@
           "examples": [
             "welcome-email"
           ],
-          "description": "The step's id, unique within the journey: transitions name it, and its metrics follow it across edits. Reusing a deleted step's id merges their metrics."
+          "description": "The step's id, unique within the journey.",
+          "x-details": "Transitions name it, and its metrics follow it across edits. Reusing a deleted step's id merges their metrics."
         },
         "name": {
           "description": "A label for the step, shown in metrics.",
@@ -10135,7 +12043,8 @@
           "examples": [
             "welcome-email"
           ],
-          "description": "The step's id, unique within the journey: transitions name it, and its metrics follow it across edits. Reusing a deleted step's id merges their metrics."
+          "description": "The step's id, unique within the journey.",
+          "x-details": "Transitions name it, and its metrics follow it across edits. Reusing a deleted step's id merges their metrics."
         },
         "name": {
           "description": "A label for the step, shown in metrics.",
@@ -10203,7 +12112,8 @@
           "examples": [
             "welcome-email"
           ],
-          "description": "The step's id, unique within the journey: transitions name it, and its metrics follow it across edits. Reusing a deleted step's id merges their metrics."
+          "description": "The step's id, unique within the journey.",
+          "x-details": "Transitions name it, and its metrics follow it across edits. Reusing a deleted step's id merges their metrics."
         },
         "name": {
           "description": "A label for the step, shown in metrics.",
@@ -10277,7 +12187,8 @@
           "examples": [
             "welcome-email"
           ],
-          "description": "The step's id, unique within the journey: transitions name it, and its metrics follow it across edits. Reusing a deleted step's id merges their metrics."
+          "description": "The step's id, unique within the journey.",
+          "x-details": "Transitions name it, and its metrics follow it across edits. Reusing a deleted step's id merges their metrics."
         },
         "name": {
           "description": "A label for the step, shown in metrics.",
@@ -10324,7 +12235,8 @@
             ],
             "additionalProperties": false
           },
-          "description": "Two to five paths whose shares add up to 100. A contact takes the same path each time it enters, until the shares change."
+          "description": "Two to five paths whose shares add up to 100.",
+          "x-details": "A contact takes the same path each time it enters, until the shares change."
         }
       },
       "required": [
@@ -10344,7 +12256,8 @@
           "examples": [
             "welcome-email"
           ],
-          "description": "The step's id, unique within the journey: transitions name it, and its metrics follow it across edits. Reusing a deleted step's id merges their metrics."
+          "description": "The step's id, unique within the journey.",
+          "x-details": "Transitions name it, and its metrics follow it across edits. Reusing a deleted step's id merges their metrics."
         },
         "name": {
           "description": "A label for the step, shown in metrics.",
@@ -10515,7 +12428,8 @@
           "description": "What this step does to the contact."
         },
         "nextStep": {
-          "description": "The id of the step to run next. Omitted, the next step in `steps` runs (after the last one the journey ends); `null` ends the journey here. The last step of a branch should set `null`, or the enrollment continues into the steps that follow it.",
+          "description": "The id of the step to run next; `null` ends the journey here.",
+          "x-details": "Omitted, the next step in `steps` runs (after the last one the journey ends). The last step of a branch should set `null`, or the enrollment continues into the steps that follow it.",
           "anyOf": [
             {
               "type": "string",
@@ -10595,6 +12509,21 @@
             ],
             "additionalProperties": false
           }
+        },
+        "matchTriggerProperty": {
+          "examples": [
+            "invoice_id"
+          ],
+          "description": "A property the event must share with the event that started the run.",
+          "x-details": "So paying invoice A does not end the run for invoice B. A run whose starting event lacks it is not ended by this exit.",
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "includeEarlierEvents": {
+          "description": "Also count a matching event from before the run started; needs `matchTriggerProperty`.",
+          "x-details": "Checked as the run would start and before each send: a payment that arrived before its failure then starts nothing and sends nothing.",
+          "type": "boolean"
         }
       },
       "required": [
@@ -11108,6 +13037,81 @@
       ],
       "additionalProperties": false,
       "title": "FCM (Android)"
+    }
+  ],
+  "BreakdownInput": [
+    {
+      "type": "object",
+      "properties": {
+        "by": {
+          "type": "string",
+          "const": "eventProperty"
+        },
+        "property": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 255
+        }
+      },
+      "required": [
+        "by",
+        "property"
+      ],
+      "additionalProperties": false,
+      "description": "The value of a property on the event."
+    },
+    {
+      "type": "object",
+      "properties": {
+        "by": {
+          "type": "string",
+          "const": "country"
+        }
+      },
+      "required": [
+        "by"
+      ],
+      "additionalProperties": false,
+      "description": "The contact's country (ISO 3166-1 alpha-2)."
+    },
+    {
+      "type": "object",
+      "properties": {
+        "by": {
+          "type": "string",
+          "const": "attribute"
+        },
+        "key": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 255
+        }
+      },
+      "required": [
+        "by",
+        "key"
+      ],
+      "additionalProperties": false,
+      "description": "The value of one of the contact's attributes."
+    },
+    {
+      "type": "object",
+      "properties": {
+        "by": {
+          "type": "string",
+          "const": "segment"
+        },
+        "segmentId": {
+          "type": "string",
+          "format": "uuid"
+        }
+      },
+      "required": [
+        "by",
+        "segmentId"
+      ],
+      "additionalProperties": false,
+      "description": "Whether the contact is in the segment, as stored at its last background sweep: `member` or `notMember`."
     }
   ]
 }

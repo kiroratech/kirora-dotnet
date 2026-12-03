@@ -4,86 +4,122 @@ using Kirora.Resources;
 
 namespace Kirora;
 
-/// <summary>A concurrent client using a caller-owned HttpClient.</summary>
+/// <summary>
+/// The entry point to the Kirora API. Create one client and reuse it; it is safe to use concurrently.
+/// </summary>
+/// <example>
+/// <code>
+/// var kirora = new KiroraClient(); // Reads KIRORA_API_KEY.
+/// var contact = await kirora.Contacts.IdentifyAsync(new IdentifyContactInput { ExternalId = "user-123" });
+/// </code>
+/// </example>
 public sealed class KiroraClient
 {
+    // One process-wide connection pool for clients that don't supply an HttpClient. Rotating pooled
+    // connections picks up DNS changes; redirects and cookies stay off so credentials never leave the origin.
+    private static readonly Lazy<HttpClient> SharedHttpClient = new(() => new HttpClient(CreateHandler())
+    {
+        Timeout = Timeout.InfiniteTimeSpan
+    });
+
     private readonly HttpClient _httpClient;
     private readonly KiroraOptions _options;
     private readonly KiroraHttpTransport _transport;
 
-    /// <summary>Provides the documented configuration or response value.</summary>
+    /// <summary>Identify, retrieve, update, merge, export and delete contacts, and manage their devices and preferences.</summary>
     public ContactsResource Contacts { get; }
-    /// <summary>Provides the documented configuration or response value.</summary>
+    /// <summary>Create lists and manage their membership.</summary>
     public ListsResource Lists { get; }
-    /// <summary>Provides the documented configuration or response value.</summary>
+    /// <summary>Track events individually or in batches, and read event history and analytics.</summary>
     public EventsResource Events { get; }
-    /// <summary>Provides the documented configuration or response value.</summary>
+    /// <summary>Send transactional messages individually or in batches, and cancel scheduled ones.</summary>
     public TransactionalResource Transactional { get; }
-    /// <summary>Provides the documented configuration or response value.</summary>
+    /// <summary>Inspect sent messages and export message history.</summary>
     public MessagesResource Messages { get; }
 
-    /// <summary>Accesses documented Assets operations.</summary>
+    /// <summary>Operations on assets.</summary>
     public AssetsResource Assets { get; }
 
-    /// <summary>Accesses documented Attributes operations.</summary>
+    /// <summary>Operations on attributes.</summary>
     public AttributesResource Attributes { get; }
 
-    /// <summary>Accesses documented Campaigns operations.</summary>
+    /// <summary>Operations on campaigns.</summary>
     public CampaignsResource Campaigns { get; }
 
-    /// <summary>Accesses documented ConversionGoals operations.</summary>
+    /// <summary>Operations on conversion goals.</summary>
     public ConversionGoalsResource ConversionGoals { get; }
 
-    /// <summary>Accesses documented EmbedSessions operations.</summary>
+    /// <summary>Operations on embed sessions.</summary>
     public EmbedSessionsResource EmbedSessions { get; }
 
-    /// <summary>Accesses documented Forms operations.</summary>
+    /// <summary>Operations on forms.</summary>
     public FormsResource Forms { get; }
 
-    /// <summary>Accesses documented Journeys operations.</summary>
+    /// <summary>Operations on journeys.</summary>
     public JourneysResource Journeys { get; }
 
-    /// <summary>Accesses documented Me operations.</summary>
+    /// <summary>Details of the calling API key and its workspace.</summary>
     public MeResource Me { get; }
 
-    /// <summary>Accesses documented PushProjects operations.</summary>
+    /// <summary>Operations on push projects.</summary>
     public PushProjectsResource PushProjects { get; }
 
-    /// <summary>Accesses documented Reports operations.</summary>
+    /// <summary>Operations on reports.</summary>
     public ReportsResource Reports { get; }
 
-    /// <summary>Accesses documented Segments operations.</summary>
+    /// <summary>Operations on segments.</summary>
     public SegmentsResource Segments { get; }
 
-    /// <summary>Accesses documented Senders operations.</summary>
+    /// <summary>Operations on senders.</summary>
     public SendersResource Senders { get; }
 
-    /// <summary>Accesses documented SendingDomains operations.</summary>
+    /// <summary>Operations on sending domains.</summary>
     public SendingDomainsResource SendingDomains { get; }
 
-    /// <summary>Accesses documented SharedBlocks operations.</summary>
+    /// <summary>Operations on shared blocks.</summary>
     public SharedBlocksResource SharedBlocks { get; }
 
-    /// <summary>Accesses documented Suppressions operations.</summary>
+    /// <summary>Inspect the workspace's SMS provider connections.</summary>
+    public SmsConnectionsResource SmsConnections { get; }
+
+    /// <summary>List the SMS senders and sender groups a message can send from.</summary>
+    public SmsSendersResource SmsSenders { get; }
+
+    /// <summary>Operations on suppressions.</summary>
     public SuppressionsResource Suppressions { get; }
 
-    /// <summary>Accesses documented Tags operations.</summary>
+    /// <summary>Operations on tags.</summary>
     public TagsResource Tags { get; }
 
-    /// <summary>Accesses documented Templates operations.</summary>
+    /// <summary>Operations on templates.</summary>
     public TemplatesResource Templates { get; }
 
-    /// <summary>Accesses documented Topics operations.</summary>
+    /// <summary>Operations on topics.</summary>
     public TopicsResource Topics { get; }
 
-    /// <summary>Accesses documented Webhooks operations.</summary>
+    /// <summary>Operations on webhooks.</summary>
     public WebhooksResource Webhooks { get; }
 
-    /// <summary>Accesses documented Workspaces operations.</summary>
+    /// <summary>Operations on workspaces.</summary>
     public WorkspacesResource Workspaces { get; }
 
-    /// <summary>Creates a client. Configure the supplied handler to disable automatic redirects.</summary>
-    /// <remarks>The caller retains ownership of HttpClient and should reuse it. Its Timeout can further constrain RequestTimeout.</remarks>
+    /// <summary>Creates a client that reads its API key from the <c>KIRORA_API_KEY</c> environment variable.</summary>
+    /// <exception cref="ArgumentException">No API key is configured, or an environment value is invalid.</exception>
+    public KiroraClient() : this(new KiroraOptions()) { }
+
+    /// <summary>Creates a client with the given API key.</summary>
+    /// <param name="apiKey">Your server API key. Never put it in source code or logs.</param>
+    public KiroraClient(string apiKey) : this(new KiroraOptions { ApiKey = apiKey ?? throw new ArgumentNullException(nameof(apiKey)) }) { }
+
+    /// <summary>Creates a client with the given options, using a shared connection pool.</summary>
+    public KiroraClient(KiroraOptions options) : this(SharedHttpClient.Value, options) { }
+
+    /// <summary>Creates a client that sends requests through your own <see cref="HttpClient"/>, for example in tests.</summary>
+    /// <remarks>
+    /// You keep ownership of <paramref name="httpClient"/>: reuse it and dispose it yourself. Disable automatic redirects on its
+    /// handler so credentials are never forwarded to another origin. Its <see cref="HttpClient.Timeout"/> can shorten
+    /// <see cref="KiroraOptions.RequestTimeout"/>. In ASP.NET Core, use <c>services.AddKirora()</c> instead.
+    /// </remarks>
     public KiroraClient(HttpClient httpClient, KiroraOptions options)
     {
         ArgumentNullException.ThrowIfNull(httpClient);
@@ -97,6 +133,8 @@ public sealed class KiroraClient
         Templates = new TemplatesResource(_transport);
         Tags = new TagsResource(_transport);
         Suppressions = new SuppressionsResource(_transport);
+        SmsConnections = new SmsConnectionsResource(_transport);
+        SmsSenders = new SmsSendersResource(_transport);
         SharedBlocks = new SharedBlocksResource(_transport);
         SendingDomains = new SendingDomainsResource(_transport);
         Senders = new SendersResource(_transport);
@@ -122,7 +160,8 @@ public sealed class KiroraClient
     public Task<ApiCaller> GetMeAsync(CancellationToken cancellationToken = default) =>
         _transport.GetDataAsync("/v1/me", KiroraJsonContext.Default.ApiCaller, cancellationToken);
 
-    /// <summary>Returns an immutable tenant view sharing the same caller-owned transport.</summary>
+    /// <summary>Returns a client that acts on a partner tenant's workspace, sharing this client's connections.</summary>
+    /// <param name="externalId">The tenant workspace's external ID, sent as the <c>Kirora-Workspace</c> header.</param>
     public KiroraClient ForWorkspace(string externalId)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(externalId);
@@ -130,4 +169,11 @@ public sealed class KiroraClient
         options.WorkspaceExternalId = externalId;
         return new KiroraClient(_httpClient, options);
     }
+
+    internal static SocketsHttpHandler CreateHandler() => new()
+    {
+        AllowAutoRedirect = false,
+        UseCookies = false,
+        PooledConnectionLifetime = TimeSpan.FromMinutes(5)
+    };
 }

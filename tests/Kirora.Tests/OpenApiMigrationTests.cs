@@ -15,8 +15,10 @@ public sealed class OpenApiMigrationTests
 {
     public static IEnumerable<object[]> ChangedSchemas()
     {
-        var report = JsonNode.Parse(File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "Fixtures/migration-20261103-api-changes.json")))!;
-        return report["structurallyChangedSchemas"]!.AsArray().Select(n => new object[] { n!.GetValue<string>() });
+        // Schemas changed by each migration must still map required and optional members exactly.
+        return MigrationApiAssertions.MigrationReports()
+            .SelectMany(file => JsonNode.Parse(File.ReadAllText(file))!["structurallyChangedSchemas"]!.AsArray())
+            .Select(n => n!.GetValue<string>()).Distinct(StringComparer.Ordinal).Select(name => new object[] { name });
     }
 
     [Theory]
@@ -63,7 +65,7 @@ public sealed class OpenApiMigrationTests
 
     [Theory]
     [InlineData("[]")]
-    [InlineData("[\"sms\"]")]
+    [InlineData("[\"fax\"]")]
     [InlineData("null")]
     public async Task InvalidFallbackOrderIsRejectedBeforeSending(string json)
     {

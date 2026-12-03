@@ -5,7 +5,7 @@ using Kirora.Models;
 
 namespace Kirora.Resources;
 
-/// <summary>EventsResource Kirora API contract.</summary>
+/// <summary>An event is something a contact did, such as `Order Completed`, with properties describing it. Events start journeys, feed segment rules and conversion goals; they are not webhook events, which Kirora sends to you. Send each with an `Idempotency-Key` from your own event id, and keep event names fixed (a varying value belongs in `properties`), since a workspace holds at most 1,000 names. See Events. A contact's events: `GET /v1/contacts/{id}/events`.</summary>
 public sealed class EventsResource
 {
     private readonly KiroraHttpTransport transport;
@@ -65,4 +65,9 @@ public sealed class EventsResource
     /// <remarks>Scope: events:read. Retry policy: read. See the operation contract for key-kind restrictions.</remarks>
     public Task<ListStandardEventNamesResponse> ListStandardNamesAsync(KiroraRequestOptions? options = null, CancellationToken cancellationToken = default) =>
         transport.SendAsync<ListStandardEventNamesResponse>(Operations.ListStandardEventNames, "/v1/events/standard-names", null, null, options, cancellationToken);
+
+    /// <summary>Get an event. Operation: getEvent.</summary>
+    /// <remarks>Scope: events:read. Retry policy: read. See the operation contract for key-kind restrictions.</remarks>
+    public Task<GetEventResponse> GetAsync(string eventId, KiroraRequestOptions? options = null, CancellationToken cancellationToken = default) =>
+        transport.SendAsync<GetEventResponse>(Operations.GetEvent, $"/v1/events/{ResourceHelpers.Segment(eventId)}", null, null, options, cancellationToken);
 }

@@ -7,7 +7,7 @@ if not config.get('maintainerApproved'):raise SystemExit('Maintainer approval is
 url=config.get('repositoryUrl') or ''
 if not re.fullmatch(r'https://github\.com/[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+',url):raise SystemExit('Confirm the dedicated SDK GitHub repository URL')
 if not config.get('licenseExpression') or not re.fullmatch(r'[A-Za-z0-9.()+ -]+',config['licenseExpression']):raise SystemExit('Confirm an SPDX license expression')
-if not re.fullmatch(r'\d+\.\d+\.\d+-alpha\.\d+',config['version']):raise SystemExit('An alpha version must be explicitly approved')
+if not re.fullmatch(r'\d+\.\d+\.\d+(-[0-9A-Za-z]+(\.[0-9A-Za-z]+)*)?',config['version']):raise SystemExit('Set an approved SemVer version in eng/release.json')
 if config['packageId']!='Kirora' or not config.get('authors'):raise SystemExit('Confirm package ID/author decisions')
 actual=subprocess.check_output(['git','rev-parse','--show-toplevel'],cwd=root,text=True).strip()
 if Path(actual).resolve()!=root.resolve():raise SystemExit('The SDK must have its own dedicated Git root; do not use an unrelated ancestor repository')

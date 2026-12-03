@@ -14,5 +14,9 @@
   "upload-artifact": {
     "tag": "v4",
     "sha": "ea165f8d65b6e75b540449e92b4886f43607fa02"
+  },
+  "nuget-login": {
+    "tag": "v1",
+    "sha": "8d196754b4036150537f80ac539e15c2f1028841"
   }
 }

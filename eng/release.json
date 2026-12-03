@@ -1,11 +1,11 @@
 {
   "packageId": "Kirora",
-  "version": "0.1.0-alpha.1",
+  "version": "0.1.0",
   "authors": [
     "Kirora"
   ],
   "repositoryUrl": "https://github.com/kiroratech/kirora-dotnet",
-  "licenseExpression": null,
+  "licenseExpression": "MIT",
   "packageIcon": null,
-  "maintainerApproved": false
+  "maintainerApproved": true
 }

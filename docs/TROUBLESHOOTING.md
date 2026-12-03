@@ -1,44 +1,65 @@
 # Troubleshooting
 
-## Restore, build and package
+## Creating the client
 
-Run from the directory containing Kirora.sln. MSB1003 means the current directory does not contain the solution/project. global.json targets an installed .NET 8 SDK compatible with 8.0.404; install an appropriate SDK if selection fails. All library targets remain net8.0.
+**`ArgumentException: An API key is required`.** Set `KIRORA_API_KEY` in the environment of the
+process that runs your app, or pass the key in `KiroraOptions.ApiKey`. A variable exported in one
+terminal isn't visible to an IDE debugger or a service; see
+[credentials](GETTING-STARTED.md#credentials-and-environments).
 
-NuGet restore needs access to api.nuget.org or a configured package mirror. Package creation is local and does not publish. An unpublished alpha cannot be installed from nuget.org; use a project reference or the local nupkg/feed described in README.md.
+**`BaseAddress must be an HTTPS origin`.** Use the API's origin only, such as
+`https://api.kirora.io`, without `/v1` or any other path. Check `KIRORA_BASE_URL` too.
 
-Run the offline consistency checks if generated files drift. Update spec/source.json and spec/openapi.json only through an explicitly approved contract update; do not edit generated DTOs or make a normal build download mutable main.
+**`OptionsValidationException` when the host starts.** `AddKirora` validates options on startup.
+The message names the setting that's wrong; it never includes the key.
 
-## Authentication and refusals
+## Authentication and permissions
 
-Use server-side configuration: Kirora__ApiKey maps to Kirora:ApiKey in ASP.NET Core/worker examples. The console example reads KIRORA_API_KEY. DI validates configuration on startup. Never include a key in a support ticket or exception log.
+A `KiroraAuthenticationException` (401) means the key is missing, invalid, revoked or expired.
 
-A 401 indicates missing/invalid/revoked/expired credentials. A 403 can indicate a missing scope, an agent-key restriction, plan availability, consent, suppression or workspace state. Inspect KiroraApiException.Code, Details and RequestId; do not assume every 403 is a bad key. A cross-workspace resource normally appears as 404. Partner tenancy uses ForWorkspace(externalId), not a mutable global HttpClient header.
+A `KiroraForbiddenException` (403) can mean the key lacks a scope, the key type can't perform the
+operation, the plan doesn't include it, or the workspace's state prevents it. Check `Code` and
+`Details` rather than assuming the key is wrong. [API coverage](API-COVERAGE.md) lists each
+operation's required scope.
 
-## Invalid requests and models
+A resource in another workspace normally returns `KiroraNotFoundException` (404). For partner
+tenants, use `client.ForWorkspace(externalId)`.
 
-ArgumentException before HTTP means a request/query failed local validation (for example a required analytics interval, invalid enum, or an excessive batch limit). Server-only business rules still produce structured API exceptions. Optional<T> distinguishes omission from null; setting an explicit null is only valid where the schema permits it. Use an intermediate named union variable when assigning a variant to an Optional<Union> property.
+## Invalid requests
 
-New resource results retain Data and any documented Meta. The original KiroraClient.GetMeAsync returns ApiCaller directly. An HTTP 2xx batch can still contain entry errors; inspect each typed result variant. Missing required response fields or an unknown union shape produce KiroraInvalidResponseException; report the request ID and a sanitized schema discrepancy, not the raw body.
+An `ArgumentException` before any request means the input failed local validation against the API
+contract, for example a missing required field or an unknown enum value. The message names the
+operation or field.
+
+A `KiroraValidationException` comes from the API. Its `Errors` list the fields at fault.
+
+A batch call can succeed while individual entries fail: check each entry in the result.
 
 ## Timeouts, retries and rate limits
 
-Use a caller CancellationToken for an overall deadline. RequestTimeout bounds each attempt, including body reads. A supplied HttpClient.Timeout can shorten it. Set MaxRetries=0 to disable automatic retries; avoid stacking a second write retry policy around the SDK.
+A `KiroraTimeoutException` means one attempt exceeded `RequestTimeout`. A write may still have
+completed, so check before repeating it with a new idempotency key. Cancelling your own token
+throws `OperationCanceledException` instead.
 
-Reuse a business-operation idempotency key only for exactly the same operation/body. Do not replace a key and resend after IDEMPOTENCY_KEY_OUTCOME_UNKNOWN. IDEMPOTENCY_KEY_REUSED is a permanent refusal. Retry-After is never shortened to fit a configured delay budget. RateLimit-Reset is seconds until refill, not a Unix timestamp.
+A `KiroraRateLimitException` means retries were exhausted or `Retry-After` was longer than
+`MaxRetryDelay`. Its `Metadata.RetryAfter` and `Metadata.RateLimit` say when to try again;
+`RateLimit.ResetSeconds` is seconds from now, not a timestamp.
 
-CSV downloads leave the destination open and do not replay partially written output. Discard partial output and deliberately restart into a fresh destination if appropriate. Multipart uploads support documented PNG/JPEG/GIF types, at most 2 MB and 25 megapixels server-side; use a basename and valid MIME type. The SDK checks byte size/type but leaves image decoding/pixel checks to the API.
+`IDEMPOTENCY_KEY_REUSED` means the key was used with a different body. Don't reuse keys across
+different operations. After `IDEMPOTENCY_KEY_OUTCOME_UNKNOWN`, check whether the operation took
+effect before sending it again.
 
-## Live tests and contract differences
+## Invalid responses
 
-Four live workflows are intentionally skipped by default. Follow docs/INTEGRATION-TESTS.md only after explicit authorization; a skipped workflow is not a successful live verification. No API key is required for offline tests.
+`KiroraInvalidResponseException` means the response didn't match the contract this SDK version
+was built for, or exceeded `MaxResponseBytes`. Update to the latest SDK; if that doesn't help,
+[open an issue](https://github.com/kiroratech/kirora-dotnet/issues) with the request ID from
+`Metadata.RequestId`, not the response body.
 
-The reference website advertises 169 endpoints while the pinned specification has 183. Groups/Lists and contact erasure paths differ. This SDK follows the pinned contract. Endpoint coverage is not a guarantee that a deployment matches it; request official reconciliation rather than adding guessed routes.
+## Building from source
 
+Run commands from the folder that contains `Kirora.sln`. `global.json` selects a .NET 8 SDK
+(8.0.404 or a later feature band). Restoring needs access to nuget.org or a mirror.
 
-## Phase 4 hardening notes
-
-Default DI HTTP logging is removed to avoid exposing contact identifiers in URIs. Re-enabling a custom logger is an explicit application choice. ResponseReceived callback failures propagate as the original exception without retransmitting the request. Required non-null response values are validated before DTO use; malformed payloads retain HTTP metadata in KiroraInvalidResponseException.
-
-Ordinary builds disable automatic SourceLink/repository inference because this SDK directory currently inherits an unrelated ancestor Git root. This is intentional. Supply approved metadata only through the dedicated release procedure; do not adopt the ancestor remote to silence missing-repository checks. A failed release preflight with maintainerApproved=false is expected.
-
-NuGet audit failures block CI, including feed failures. The native AOT smoke is offline and distinct from the explicitly gated live Kirora tests. See NATIVE-AOT.md for the local framework/linker warnings rather than treating them as SDK support for every platform.
+If CI reports stale generated files, run the generators listed in
+[CONTRIBUTING.md](../CONTRIBUTING.md#updating-the-api-spec). Don't edit `*.g.cs` files by hand.
