@@ -14,6 +14,6 @@ Normal builds never download or rewrite the pinned OpenAPI specification. `sh to
 
 `python tools/release-properties.py` fails unless eng/release.json contains maintainer-approved decisions and the SDK has its own Git root and matching remote. It never initializes Git or adopts an ancestor repository. It writes an early-imported MSBuild properties file under artifacts. SourceLink is provided by the .NET 8 SDK's built-in GitHub provider; normal dedicated checkouts now enable it for the confirmed official repository. Copies without their own .git disable it; release jobs still validate all approved metadata.
 
-`tools/check-publication-gate.py` inspects required reviewers/prevent-self-review on the nuget GitHub environment before any publication secret is available. It has not been run against or configured in a GitHub repository during this task.
+`tools/check-publication-gate.py` checks that the nuget GitHub environment requires a reviewer (self-approval is allowed) before any publication secret is available. It has not been run against or configured in a GitHub repository during this task.
 
 `python tools/check-package-consumer.py` installs the newly packed SDK in an independent net8.0 app with a fresh package cache, no project references, and fake HTTP only. `python tools/audit-repository.py` scans every reachable Git blob with redacted heuristic rules and audits current/historical artifact paths; it does not rewrite history or prove absence of secrets.
