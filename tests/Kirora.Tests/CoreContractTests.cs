@@ -16,7 +16,7 @@ public sealed class CoreContractTests
     public static IEnumerable<object[]> Errors() => Fixtures.Select(x => x!["operationId"]!.GetValue<string>()).Distinct()
         .SelectMany(id => new[] { 400, 401, 403, 404, 409, 429, 500 }.Select(status => new object[] { id, status }));
     internal static JsonObject Fixture(string id, string? example = null) => Fixtures.First(x => x!["operationId"]!.GetValue<string>() == id && (example is null || x["example"]!.GetValue<string>() == example))!.AsObject();
-    internal static KiroraOptions Options(int retries = 0) => new() { ApiKey = "unit-test-placeholder", MaxRetries = retries, MaxRetryDelay = TimeSpan.Zero };
+    internal static KiroraOptions Options(int retries = 0) => new() { ApiKey = "unit-test-placeholder", BaseAddress = KiroraOptions.DefaultBaseAddress, MaxRetries = retries, MaxRetryDelay = TimeSpan.Zero };
     internal static HttpResponseMessage Success(JsonObject fixture) => new((HttpStatusCode)fixture["status"]!.GetValue<int>())
     { Content = new StringContent(fixture["csv"]?.GetValue<bool>() == true ? fixture["response"]!.GetValue<string>() : fixture["response"]?.ToJsonString() ?? "", Encoding.UTF8, fixture["csv"]?.GetValue<bool>() == true ? "text/csv" : "application/json") };
 

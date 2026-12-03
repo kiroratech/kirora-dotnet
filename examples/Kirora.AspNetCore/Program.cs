@@ -3,15 +3,14 @@ using Kirora;
 var builder = WebApplication.CreateBuilder(args);
 builder.Services.AddKirora(options =>
 {
-    options.ApiKey = builder.Configuration["KIRORA_API_KEY"]
-        ?? throw new InvalidOperationException("Configure KIRORA_API_KEY.");
-    var baseUrl = builder.Configuration["KIRORA_BASE_URL"];
-    if (!string.IsNullOrEmpty(baseUrl)) options.BaseAddress = new Uri(baseUrl);
+    // Without Kirora:ApiKey, the SDK reads the KIRORA_API_KEY environment variable.
+    if (builder.Configuration["Kirora:ApiKey"] is { } apiKey) options.ApiKey = apiKey;
 });
+
 var app = builder.Build();
 app.MapGet("/kirora/check", async (KiroraClient kirora, CancellationToken token) =>
 {
-    await kirora.GetMeAsync(token);
-    return Results.Ok(new { connected = true });
+    var caller = await kirora.GetMeAsync(token);
+    return Results.Ok(new { workspace = caller.Workspace.Name });
 });
 app.Run();

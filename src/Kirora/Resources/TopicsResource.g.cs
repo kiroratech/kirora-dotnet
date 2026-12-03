@@ -5,7 +5,7 @@ using Kirora.Models;
 
 namespace Kirora.Resources;
 
-/// <summary>TopicsResource Kirora API contract.</summary>
+/// <summary>A topic is a kind of marketing a contact can choose, such as product updates, and a topic choice is their choice for it on every channel or one. Topic choice works on top of consent, not instead of it: a send on a topic needs consent on the channel and the topic reaching the contact. An `opt_out` topic reaches everyone with consent who has not left it; an `opt_in` topic only those who joined. A contact's topic choices: `GET /v1/contacts/{id}/topics`.</summary>
 public sealed class TopicsResource
 {
     private readonly KiroraHttpTransport transport;

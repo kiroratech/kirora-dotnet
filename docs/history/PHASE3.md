@@ -4,7 +4,7 @@
 
 183/183 unique pinned-spec operations have typed resource methods across all 25 tags. The baseline was 36 (35 Phase 2 operations plus GetMeAsync); Phase 3 adds 147 operations. The pinned OpenAPI JSON and source pin are unchanged.
 
-The full before/after endpoint matrix, Node/Go comparison, scopes and retry policies are in [API-COVERAGE.md](API-COVERAGE.md) and [api-coverage.csv](api-coverage.csv).
+The full before/after endpoint matrix, Node/Go comparison, scopes and retry policies are in [API-COVERAGE.md](../API-COVERAGE.md) and [api-coverage.csv](../api-coverage.csv).
 
 ## Modules
 
@@ -20,7 +20,7 @@ Extended Events and Messages; added Templates, Campaigns, Journeys, Segments, Re
 
 ## Integration readiness
 
-Four live workflows are prepared: contact creation/retrieval, list/membership lifecycle, event tracking and transactional email to a documented nondelivering example.com test address. They require explicit environment authorization plus credentials and an expected isolated workspace ID; email also needs a configured sender. Six ordinary tests validate the gates. **No live API tests were executed.** See [integration instructions](INTEGRATION-TESTS.md).
+Four live workflows are prepared: contact creation/retrieval, list/membership lifecycle, event tracking and transactional email to a documented nondelivering example.com test address. They require explicit environment authorization plus credentials and an expected isolated workspace ID; email also needs a configured sender. Six ordinary tests validate the gates. **No live API tests were executed.** See [integration instructions](../maintainers/INTEGRATION-TESTS.md).
 
 The solution includes console, ASP.NET Core and background-worker examples. No example is started by a build/test. Troubleshooting guidance covers configuration, server errors, idempotency, pagination, uploads/downloads and contract discrepancies.
 

@@ -1,29 +1,112 @@
-# HTTP, model and resource guidance
+# Usage guide
 
-## Ownership, DI and cancellation
+Details that go beyond the [README](../README.md).
 
-A caller-created HttpClient remains caller-owned. Reuse it and disable automatic redirects so credentials are not forwarded to unexpected origins. The DI extension creates factory-managed handlers with a five-minute pooled connection lifetime, redirects/cookies disabled, and header/URI logging removed. It returns IHttpClientBuilder for explicit application customization. SDK options are snapshotted on client creation; ForWorkspace creates an immutable partner-tenant view sharing transport.
+## Clients and connections
 
-All async operations take CancellationToken. SDK RequestTimeout defaults to 30 seconds per attempt; an outer cancellation token can bound the whole workflow. Do not infer a write failed merely because a connection or deadline failed before you received its response.
+Create one `KiroraClient` and reuse it. Clients created without an `HttpClient` share one
+process-wide connection pool, which recycles connections every five minutes so DNS changes are
+picked up. `AddKirora` registers a singleton client backed by `IHttpClientFactory`.
+
+If you pass your own `HttpClient`, you keep ownership of it: reuse it, dispose it yourself, and
+disable automatic redirects on its handler so your API key is never forwarded to another
+origin. Its `Timeout` can shorten `RequestTimeout`; set it to `Timeout.InfiniteTimeSpan` to let
+the SDK's settings apply.
+
+The client copies its options when it's created, so changing a `KiroraOptions` object
+afterwards has no effect. `ForWorkspace(externalId)` returns a client for a partner tenant's
+workspace that shares the same connections.
 
 ## Optional values and unions
 
-Generated Optional<T> represents omitted versus explicitly supplied values. Default Optional means omitted; assign an explicit nullable value only where the schema allows null. New required nullable response members still must appear in JSON. Do not deserialize a legacy request payload into newer DTOs expecting a compatibility translator: normal System.Text.Json behavior may ignore unknown fields. Rebuild typed requests for the selected contract.
+Request and response properties that the API may omit are `Optional<T>`. A default `Optional<T>`
+means "not set" and is left out of the request; assigning a value, including `null` where the
+API allows it, sends it. Use this to clear a field:
 
-Discriminated template and snapshot unions expose Value and As<T>(); choose DesignTemplate/HtmlTemplate and the corresponding input types. HTML requires its documented kind discriminator. Some design inputs retain an optional kind, allowing a valid legacy design wire shape even though the generated CLR API has changed. Do not add fields from the other variant. Read OPENAPI-20261103-MIGRATION.md for exact source changes, filter/value conversion, topics, forms and fallbackOrder.
+<!-- example: optional-values -->
+```csharp
+using Kirora.Models;
+using Kirora.Serialization;
 
-Request serialization uses generated JSON metadata and statically rooted Optional converters. DTO generation is checksum-pinned and fails on unsupported constructs rather than guessing endpoints/fields. Unmodeled response attributes are retained only where the schema permits extension data.
+await kirora.Contacts.UpdateAsync("user-123", new UpdateContactInput { LastName = new Optional<string?>(null) },
+    new UpdateContactQuery { IdType = "externalId" }, cancellationToken: token);
+```
 
-## Refusals, retries and idempotency
+Check `IsSet` before reading `Value` on a response property.
 
-KiroraApiException preserves HTTP metadata, structured error code/details and field errors, including unknown future codes. Authentication/forbidden/not-found/conflict/rate-limit subclasses permit focused handling. KiroraTransportException retains its inner exception for application-controlled safe diagnostics; KiroraTimeoutException is its timeout subclass. KiroraInvalidResponseException carries response metadata for JSON/schema failures. Logging raw server messages, request IDs, details or exceptions can expose data; log only approved/sanitized fields.
+Properties and parameters that accept several shapes are unions. Each variant is its own class,
+for example `TrackEventInputByExternalId` and `TrackEventInputByEmail` for `TrackEventInput`,
+and converts implicitly to the union. C# doesn't chain two implicit conversions, so to assign a
+variant to an `Optional<Union>` property, declare it as the union type first:
 
-MaxRetries defaults to three. The generated operation policy determines whether a retry is safe; merely being a POST does not grant retry safety. Supported idempotent writes retain a single key across attempts, and explicit caller keys are respected. Reuse a key only for the same operation and identical payload, within the documented 24-hour window. Per-call retry scheduling is capped before that window; tracking a key's age across separate application calls is the caller's responsibility. Batch entry keys are snapshotted and retained. Ambiguous idempotency outcomes and unsafe lookup-changing contact updates are not blindly resent with a new key. Retry-After is honored within the configured delay budget.
+<!-- example: unions -->
+```csharp
+using Kirora.Models;
 
-CSV exports stream to a caller-owned destination. A partially copied stream is never silently replayed into the same destination. Multipart upload validates the documented constraints and preserves replay bytes/key within a safe call. Response callbacks are caller code; callback failures are not API retry signals.
+SendTransactionalInputEmail email = new SendTransactionalInputEmailStoredTemplate { Template = "welcome" };
+await kirora.Transactional.SendAsync(new SendTransactionalInput
+{
+    To = new TransactionalRecipientInputByEmail { Email = "alex@example.com" },
+    Email = email,
+}, cancellationToken: token);
+```
 
-## Pagination and resources
+Read a response union with pattern matching on `Value`, or `As<T>()`. Free-form values, such as
+event properties and template data, are `JsonElement`s; create them with
+`JsonSerializer.SerializeToElement(value)`.
 
-ListAsync returns one typed page and its documented cursor metadata. ListAllAsync follows nextCursor lazily, preserving filters, cancellation and request options; it rejects repeated cursors. Not every API array is paginated, and the SDK does not invent cursors on analytics series or nonpaginated arrays. Inspect API-COVERAGE.md/csv for every operation's C# mapping, scopes, key restrictions and retry policy.
+## Validation
 
-Core resource usage is in the README and examples/Kirora.Examples. The console and ASP.NET examples are built directly from README code blocks; additional extended-resource helpers demonstrate templates, journeys, campaigns, exports, assets and analytics. No example is automatically authorized to modify an actual workspace.
+Requests are checked against the API contract before they're sent, so a missing required field
+or an out-of-range value throws `ArgumentException` without a network call. Responses are checked
+too: a response that's missing a required field or has an unknown shape throws
+`KiroraInvalidResponseException`, with the request ID in its `Metadata`. Business rules, such as a
+sender that isn't verified, are still enforced by the API and throw `KiroraApiException`.
+
+## Retries and idempotency
+
+Each operation has a retry policy from the API contract; being a `GET` or a `POST` alone doesn't
+decide it. The SDK retries:
+
+- `429` responses, waiting for `Retry-After` when it's within `MaxRetryDelay`.
+- Network failures, `5xx` responses and `IDEMPOTENCY_KEY_IN_USE`, only when the operation is safe
+  to repeat: reads, operations that converge on the same result, and writes sent with an
+  idempotency key.
+
+The SDK never retries `IDEMPOTENCY_KEY_OUTCOME_UNKNOWN` with a new key, or a partially written CSV
+download. A contact update that changes the identifier it was looked up by is retried only after a
+`429`, which means the API didn't run it. If a `DELETE` is retried after a network error or `5xx`
+and the retry returns `404`, the SDK treats the delete as done.
+
+Writes that support idempotency get a generated key, reused for the SDK's own retries. Pass
+`KiroraRequestOptions.IdempotencyKey` (8–255 characters) to deduplicate retries across your own
+calls, and reuse it only for the same operation and body within 24 hours. Batch entries without
+a key get one. Set `MaxRetries = 0` to turn retries off, and avoid stacking another retry policy
+(such as Polly) on top of the SDK's for writes.
+
+## Pagination
+
+`ListAsync` returns one page with its `Meta.Pagination.NextCursor`; pass the cursor back in the
+query to get the next page. `ListAllAsync` does that for you, keeping your filters, request
+options and cancellation token, and stops if the API repeats a cursor. Analytics series and
+lists the API doesn't paginate have no `ListAllAsync`.
+
+## Response details
+
+Set `KiroraRequestOptions.ResponseReceived` to receive a `KiroraResponseMetadata` for every
+attempt, including refused ones: the status, `RequestId`, `RateLimit` (limit, remaining and
+seconds until reset), `RetryAfter`, and whether the response was an idempotent replay. Exceptions
+expose the same data through `Metadata`.
+
+## Files
+
+`Messages.DownloadExportToAsync` streams a CSV export into a `Stream` you own and leaves it open.
+If the download fails part way through, discard the output and start again with a new stream.
+`Assets.UploadAsync` accepts PNG, JPEG and GIF images up to 2 MB.
+
+## Logging and privacy
+
+The SDK doesn't log. `AddKirora` removes `IHttpClientFactory`'s default request logging, because
+URLs can contain email addresses and other identifiers. If you add logging, redact URLs and
+headers, and don't log API keys, request bodies or raw error messages and details, which can
+contain personal data. Log `Code`, `StatusCode` and `RequestId` instead.

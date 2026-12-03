@@ -5,7 +5,7 @@ using Kirora.Models;
 
 namespace Kirora.Resources;
 
-/// <summary>JourneysResource Kirora API contract.</summary>
+/// <summary>A journey is an automation that contacts enter on a trigger, such as an event or joining a list, and move through step by step over time. Where a campaign is one send to everyone at once, a journey sends to each contact when they reach each step. A live journey can be edited: the change reaches new entries, and a send step's content reaches everyone who has not reached the step yet. One an agent key wrote needs a person to confirm it before it goes live. See Objects and rules. A contact's journeys: `GET /v1/contacts/{id}/journeys`.</summary>
 public sealed class JourneysResource
 {
     private readonly KiroraHttpTransport transport;

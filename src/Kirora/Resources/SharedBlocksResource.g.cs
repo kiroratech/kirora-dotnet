@@ -5,7 +5,7 @@ using Kirora.Models;
 
 namespace Kirora.Resources;
 
-/// <summary>SharedBlocksResource Kirora API contract.</summary>
+/// <summary>A shared block is a block kept once and placed in many templates, such as a footer or a product card. Editing one changes every draft that places it; a published template, a scheduled campaign and a live journey keep the copy they froze until they are published or saved again. Check its usage before changing it.</summary>
 public sealed class SharedBlocksResource
 {
     private readonly KiroraHttpTransport transport;

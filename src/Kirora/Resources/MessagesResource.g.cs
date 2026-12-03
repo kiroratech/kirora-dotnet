@@ -5,7 +5,7 @@ using Kirora.Models;
 
 namespace Kirora.Resources;
 
-/// <summary>MessagesResource Kirora API contract.</summary>
+/// <summary>The message log holds every message Kirora sent or tried to send, from campaigns, journeys and transactional sends, with what became of it. One send to one contact on one channel is one message, so a campaign to 1,000 contacts is 1,000 messages. Export the log as CSV for analysis. See Message log and exports. A contact's messages: `GET /v1/contacts/{id}/messages`.</summary>
 public sealed class MessagesResource
 {
     private readonly KiroraHttpTransport transport;

@@ -1,8 +1,8 @@
 # Package readiness audit
 
-The local package remains **Kirora 0.1.0-alpha.1**, targeting **net8.0**. Existing authors metadata is Kirora. Description, discoverability tags and README are included. Only the SDK is packable; test, console, web, worker and AOT projects are explicitly excluded from solution packaging.
+The package is **Kirora 0.1.0**, targeting **net8.0**. Existing authors metadata is Kirora. Description, discoverability tags and README are included. Only the SDK is packable; test, console, web, worker and AOT projects are explicitly excluded from solution packaging.
 
-Portable symbols are emitted as Kirora.0.1.0-alpha.1.snupkg alongside the nupkg. tools/validate-package.py checks the DLL, XML docs, README, metadata, absence of test/source payloads and symbol PDB. It validates approved icon content if one is later supplied. No SDK license or icon was invented.
+Portable symbols are emitted as Kirora.0.1.0.snupkg alongside the nupkg. tools/validate-package.py checks the DLL, XML docs, README, metadata, absence of test/source payloads and symbol PDB. It validates approved icon content if one is later supplied. No SDK license or icon was invented.
 
 ## Decisions still required
 
@@ -18,7 +18,7 @@ The initial NuGet scan found high-severity advisories for **System.Net.Http 4.3.
 
 xUnit v2 is in security-maintenance mode; a future v3 migration can be reviewed independently. The SDK's Microsoft.Extensions.Http 8.0.1 dependency and .NET 8 target are preserved. API signature tests protect both Phase 2 and Phase 3 baselines; nullable metadata and behavior still require human review.
 
-The public alpha checklist is in RELEASE-CHECKLIST.md. Local technical validation does not itself authorize publication.
+The release checklist is in RELEASE-CHECKLIST.md. Local technical validation does not itself authorize publication.
 
 ## Official repository preparation update
 

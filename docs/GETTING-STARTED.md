@@ -1,10 +1,41 @@
 # Getting started
 
-The library targets net8.0. Install a .NET 8 SDK/runtime; global.json selects a compatible 8.x SDK. Examples build with the solution. Read the README first; advanced behavior belongs in SDK-USAGE.md.
+The [README](../README.md) covers installation and a first request. This page covers setting
+up credentials, building the package from source, and the example projects.
+
+## Credentials and environments
+
+`new KiroraClient()` and `services.AddKirora()` read the API key from `KIRORA_API_KEY`. Set
+`KIRORA_BASE_URL` only if Kirora gives you a different API address, for example for a test
+environment; the default is `https://api.kirora.io`. Use an HTTPS origin without a path, and
+don't append `/v1`.
+
+To set the key without it appearing in your shell history (zsh):
+
+```sh
+read -r -s 'KIRORA_API_KEY?Kirora API key: '
+printf '\n'
+export KIRORA_API_KEY
+```
+
+A process started from that terminal, such as `dotnet run`, inherits the variable. An IDE
+debugger uses its own launch configuration instead; use user secrets or a local, uncommitted
+launch profile there. Don't put the key in command arguments, source files or committed
+`launchSettings.json` files, and never disable TLS verification to work around a problem.
+
+In ASP.NET Core and worker apps, prefer configuration; see
+[ASP.NET Core and workers](../README.md#aspnet-core-and-workers).
 
 ## Local package installation
 
-Until an official version is approved and published, use the locally packed archive. From the SDK checkout run `dotnet pack src/Kirora/Kirora.csproj --configuration Release`. In your separate application's NuGet.Config, include the SDK output alongside nuget.org:
+To try unreleased changes, build the package from this repository:
+
+```sh
+dotnet pack src/Kirora/Kirora.csproj --configuration Release
+```
+
+Then add the output folder as a package source in your application's `NuGet.Config`, next to
+nuget.org:
 
 ```xml
 <configuration>
@@ -17,38 +48,21 @@ Until an official version is approved and published, use the locally packed arch
     <packageSource key="kirora-local"><package pattern="Kirora" /></packageSource>
     <packageSource key="nuget.org"><package pattern="*" /></packageSource>
   </packageSourceMapping>
-  <config><add key="globalPackagesFolder" value=".packages" /></config>
 </configuration>
 ```
 
-Replace the absolute path. Then add Kirora 0.1.0-alpha.1 as a PackageReference and restore. Do not commit the project-owned cache. If rebuilding an unpublished package with the same version, remove only the stale project-owned Kirora/version cache entry and run `dotnet restore --force-evaluate`; a global cache may otherwise retain the previous binary. Published versions must be immutable. `tools/check-package-consumer.py` verifies an independent installation from the local archive into a fresh cache, without a project reference or live HTTP.
+Replace the path, then run `dotnet add package Kirora`. If you rebuild the package
+without changing its version, clear the cached copy with `dotnet nuget locals all --clear`
+before restoring, or NuGet keeps using the old build.
 
-For development inside this SDK repository, example/test projects legitimately reference the library project. This is different from testing the packed NuGet artifact. No local Playground or developer cache is part of the SDK package.
+## Examples
 
-## Credentials and environments
+| Project | What it shows |
+| --- | --- |
+| [`examples/Kirora.Examples`](../examples/Kirora.Examples) | The README quickstart (a read-only `GET /v1/me`), plus compile-checked examples for every resource that are never run automatically. |
+| [`examples/Kirora.AspNetCore`](../examples/Kirora.AspNetCore) | `AddKirora` and an endpoint that checks the connection. |
+| [`examples/Kirora.Worker`](../examples/Kirora.Worker) | A hosted service that injects `KiroraClient` and polls a report. |
+| [`examples/Kirora.NativeAotSmoke`](../examples/Kirora.NativeAotSmoke) | An offline Native AOT smoke test with a fake HTTP handler. See [Native AOT](NATIVE-AOT.md). |
 
-The SDK does not load environment variables or dotenv files automatically. The README explicitly reads KIRORA_API_KEY and applies optional KIRORA_BASE_URL. Do not put a key in a command argument, source file, launch.json or log. On macOS zsh, use a hidden prompt in the same terminal that runs your app:
-
-```sh
-read -r -s 'KIRORA_API_KEY?Kirora API key: '
-printf '\n'
-export KIRORA_API_KEY
-export KIRORA_BASE_URL='https://kirora-staging-backend.brimble.app'
-```
-
-The current staging hostname was supplied by Kirora; the SDK's production default remains https://api.kirora.io/. The production hostname is not yet configured according to the team. Set the correct workspace's key, use HTTPS without a path/query/user information, and never disable TLS verification to work around an environment problem. SDK-generated /v1 paths are combined with the configured origin; never append /v1 to BaseAddress.
-
-A shell child (`dotnet run`) inherits exported terminal variables. VS Code's F5 debuggee uses the editor/debug configuration environment; a later export in its integrated terminal does not retrofit the editor's environment. Configure a secure local debugger environment or masked input. Never dump environment variables to diagnose availability; print only presence/absence.
-
-## Examples and test boundaries
-
-- examples/Kirora.Examples: the complete README console; it makes GET /v1/me only when you deliberately run it with credentials. Resource helper methods compile but are not called by default.
-- examples/Kirora.AspNetCore: the exact README typed-client registration and local read-only check endpoint.
-- examples/Kirora.Worker: background processing example; inspect it before running with credentials.
-- examples/Kirora.NativeAotSmoke: fake-HTTP smoke only; see NATIVE-AOT.md for verified platform limits.
-
-Every README C# block is tracked by tools/check-readme.py and compiled with the existing examples. The helper never runs them. Mutation examples are instructions for an approved test workspace, not authorization for an agent or CI to send messages.
-
-## Staging verification checklist
-
-First run restore, Release build/tests, generation/API/README checks, pack and package validation with both live run flags set to 0. Verify current model migration guidance before updating a local consumer. Use a correct staging key and an approved workspace, perform a separately authorized GET /v1/me, then contacts/list reads before any mutation. The opt-in live suite has additional exclusive-workspace, recipient approval and cleanup requirements; see INTEGRATION-TESTS.md. Acceptance of a message does not establish delivery. Report live results separately from offline counts.
+Every C# block in the README and these guides is compiled as part of these projects. Examples that create or
+send data are for a test workspace: read them before running them with real credentials.

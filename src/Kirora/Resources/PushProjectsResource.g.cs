@@ -5,7 +5,7 @@ using Kirora.Models;
 
 namespace Kirora.Resources;
 
-/// <summary>PushProjectsResource Kirora API contract.</summary>
+/// <summary>A push project is a product whose iOS, Android and web apps receive push, with whether each can send. Push to a contact goes through their installations on a project that can send. See Push notifications.</summary>
 public sealed class PushProjectsResource
 {
     private readonly KiroraHttpTransport transport;

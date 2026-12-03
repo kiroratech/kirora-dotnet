@@ -5,7 +5,7 @@ using Kirora.Models;
 
 namespace Kirora.Resources;
 
-/// <summary>SegmentsResource Kirora API contract.</summary>
+/// <summary>A segment is an audience described by rules, such as "ordered twice in 90 days", evaluated when it is used. Unlike a list, its membership changes as contacts and their events change, so a count or preview is true only for that moment. See Objects and rules for the rule grammar. A contact's segments: `GET /v1/contacts/{id}/segments`.</summary>
 public sealed class SegmentsResource
 {
     private readonly KiroraHttpTransport transport;

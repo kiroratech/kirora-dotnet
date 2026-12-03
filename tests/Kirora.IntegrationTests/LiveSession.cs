@@ -77,7 +77,7 @@ internal static class LiveSession
         // Even draft/paused/archived automations are refused. Do not alter existing automations to make a test pass.
         await foreach (var _ in client.Journeys.ListAllAsync(cancellationToken: token))
             throw new XunitException("Mutation tests require a workspace without any journeys.");
-        foreach (var archived in new[] { "false", "true" })
+        foreach (var archived in new[] { false, true })
             await foreach (var _ in client.Campaigns.ListAllAsync(new ListCampaignsQuery { Archived = archived }, cancellationToken: token))
                 throw new XunitException("Mutation tests require a workspace without any campaigns.");
     }

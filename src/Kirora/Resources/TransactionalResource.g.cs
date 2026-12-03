@@ -5,7 +5,7 @@ using Kirora.Models;
 
 namespace Kirora.Resources;
 
-/// <summary>TransactionalResource Kirora API contract.</summary>
+/// <summary>Transactional messages are one-off email or push sends to one recipient, such as receipts and password resets, that a person needs whatever their marketing choices. Transactional email ignores marketing consent and topics, but not a bounce or a transactional spam complaint. Transactional push ignores push consent and topics too, and needs only a device that allows notifications. A send returns 202 when accepted, not when delivered: read each message in the message log (`GET /v1/messages/{id}`) for what happened. See Transactional messages.</summary>
 public sealed class TransactionalResource
 {
     private readonly KiroraHttpTransport transport;

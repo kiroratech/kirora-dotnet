@@ -4,23 +4,23 @@ using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Logging;
 
+// Reads Kirora:ApiKey from configuration (appsettings, user secrets or Kirora__ApiKey), else KIRORA_API_KEY.
 var builder = Host.CreateApplicationBuilder(args);
-builder.Services.AddKirora(options => options.ApiKey = builder.Configuration["Kirora:ApiKey"]
-    ?? throw new InvalidOperationException("Configure Kirora:ApiKey before starting the worker."));
+builder.Services.AddKirora(options =>
+{
+    if (builder.Configuration["Kirora:ApiKey"] is { } apiKey) options.ApiKey = apiKey;
+});
 builder.Services.AddHostedService<KiroraPoller>();
 await builder.Build().RunAsync();
 
-internal sealed class KiroraPoller(IHttpClientFactory httpFactory,
-    Microsoft.Extensions.Options.IOptions<KiroraOptions> options, ILogger<KiroraPoller> logger) : BackgroundService
+// KiroraClient is a singleton, so hosted services can inject it directly.
+internal sealed class KiroraPoller(KiroraClient kirora, ILogger<KiroraPoller> logger) : BackgroundService
 {
     protected override async Task ExecuteAsync(CancellationToken stoppingToken)
     {
         using var timer = new PeriodicTimer(TimeSpan.FromMinutes(5));
         do
         {
-            // A background service is a singleton. Create a short-lived factory-managed HttpClient for each poll.
-            using var http = httpFactory.CreateClient("Kirora");
-            var kirora = new KiroraClient(http, options.Value);
             try
             {
                 await kirora.Reports.GetOverviewAsync(cancellationToken: stoppingToken);
@@ -29,6 +29,10 @@ internal sealed class KiroraPoller(IHttpClientFactory httpFactory,
             catch (KiroraApiException error)
             {
                 logger.LogWarning("Kirora API status {Status}, code {Code}, request {RequestId}.", (int)error.StatusCode, error.Code, error.RequestId);
+            }
+            catch (KiroraTransportException)
+            {
+                logger.LogWarning("Kirora was unreachable; retrying on the next tick.");
             }
         } while (await timer.WaitForNextTickAsync(stoppingToken));
     }

@@ -5,7 +5,7 @@ using Kirora.Models;
 
 namespace Kirora.Resources;
 
-/// <summary>AttributesResource Kirora API contract.</summary>
+/// <summary>Attributes are the custom fields your contacts carry, such as `plan` or `orders`, discovered from the values you send. These operations list the keys and their values for rule builders and merge tags; you set attributes on the contact itself, through `identify` or `updateContact`.</summary>
 public sealed class AttributesResource
 {
     private readonly KiroraHttpTransport transport;

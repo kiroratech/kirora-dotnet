@@ -1,8 +1,57 @@
 #!/usr/bin/env python3
-"""Extract official examples and schema-defined required query values for wire tests."""
+"""Extract official examples and schema-defined required query values for wire tests; responses without an official example get a minimal schema-valid body."""
 import json,sys,re
 from pathlib import Path
 root=Path(__file__).resolve().parents[1];spec=json.loads((root/'spec/openapi.json').read_text());ops=json.loads((root/'spec/core-operations.json').read_text());fixtures=[]
+
+def resolve(schema):
+ while '$ref' in schema:
+  node=spec
+  for part in schema['$ref'].split('/')[1:]:node=node[part.replace('~1','/').replace('~0','~')]
+  schema=node
+ return schema
+
+def synthesize(schema):
+ """A minimal value that satisfies the schema, used only when the spec has no official response example.
+ Fails loudly on constraints it can't satisfy rather than emitting an invalid fixture."""
+ schema=resolve(schema)
+ if 'const' in schema:return schema['const']
+ if 'enum' in schema:return next(v for v in schema['enum'] if v is not None)
+ for keyword in ('oneOf','anyOf'):
+  if keyword in schema:return synthesize(next(b for b in schema[keyword] if resolve(b).get('type')!='null'))
+ if 'allOf' in schema:
+  merged={}
+  for branch in schema['allOf']:
+   part=synthesize(branch)
+   if not isinstance(part,dict):raise ValueError('allOf branch is not an object: '+json.dumps(branch)[:200])
+   merged.update(part)
+  return merged
+ kind=schema.get('type')
+ if isinstance(kind,list):kind=next(k for k in kind if k!='null')
+ if kind=='object' or 'properties' in schema:
+  properties=schema.get('properties',{})
+  missing=[name for name in schema.get('required',[]) if name not in properties]
+  if missing:raise ValueError('Required properties have no schema: '+', '.join(missing)+' in '+json.dumps(schema)[:200])
+  return {name:synthesize(properties[name]) for name in schema.get('required',[])}
+ if kind=='array':
+  count=schema.get('minItems',0)
+  if count>schema.get('maxItems',count):raise ValueError('Unsatisfiable array bounds: '+json.dumps(schema)[:200])
+  if schema.get('uniqueItems') and count>1:raise ValueError('Cannot synthesize unique array items: '+json.dumps(schema)[:200])
+  return [synthesize(schema['items']) for _ in range(count)]
+ if kind=='string':
+  formats={'uuid':'0192f3a1-7c2e-7d4b-9a10-3e5f6a7b8c9d','date-time':'2026-10-01T12:00:00Z','date':'2026-10-01','email':'sdk@example.com','uri':'https://example.com'}
+  if schema.get('format') in formats:value=formats[schema['format']]
+  else:value='x'*max(1,schema.get('minLength',1))
+  if 'pattern' in schema and not re.search(schema['pattern'],value):raise ValueError('Cannot synthesize a string for pattern '+schema['pattern'])
+  if len(value)>schema.get('maxLength',len(value)):raise ValueError('Unsatisfiable string length: '+json.dumps(schema)[:200])
+  return value
+ if kind in ('integer','number'):
+  value=schema.get('minimum',0)
+  if 'exclusiveMinimum' in schema:value=max(value,schema['exclusiveMinimum']+1)
+  if value>schema.get('maximum',value) or ('exclusiveMaximum' in schema and value>=schema['exclusiveMaximum']):raise ValueError('Unsatisfiable numeric bounds: '+json.dumps(schema)[:200])
+  return value
+ if kind=='boolean':return False
+ raise ValueError('Cannot synthesize a fixture value for '+json.dumps(schema)[:200])
 for op in ops:
  o=spec['paths'][op['path']][op['method'].lower()]
  requestContent=o.get('requestBody',{}).get('content',{})
@@ -32,6 +81,8 @@ for op in ops:
   status,response=next(iter(success.items()));content=response.get('content',{}).get('text/csv' if op['csv'] else 'application/json',{});samples=content.get('examples',{})
   output=samples.get(example,next(iter(samples.values()),{})).get('value')
   if output is None and content.get('schema',{}).get('examples'):output=content['schema']['examples'][0]
+  # The spec has no example for this response: build a minimal schema-valid one so the operation is still wire-tested.
+  if output is None and content.get('schema') and not op['csv']:output=synthesize(content['schema'])
   fixtures.append({'operationId':op['id'],'example':example,'method':op['method'],'path':op['path'],'pathValues':pathValues,'query':query,'acceptsKey':op['key'],'multipart':op['multipart'],'csv':op['csv'],'request':data['value'],'status':int(status),'response':output})
 text=json.dumps(fixtures,indent=2)+'\n';p=root/'tests/Kirora.Tests/Fixtures/core-examples.json'
 if '--check' in sys.argv:

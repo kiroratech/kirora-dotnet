@@ -35,7 +35,7 @@ TransactionalDeliverInput priority = new TransactionalDeliverFirstInput
 
 ## Public API review
 
-Historical Phase 2 and Phase 3 snapshots are retained unchanged. The new full baseline has 7,203 signatures. The machine-readable [migration manifest](../tests/Kirora.Tests/Fixtures/migration-api-changes.json) records exact historical removals, new signatures, and model-member type/required changes. Unit tests and tools/check-public-api.py require the exact new baseline and exact historical deltas; unexpected changes fail. No compatibility failure is silently ignored.
+Historical Phase 2 and Phase 3 snapshots are retained unchanged. The new full baseline has 7,203 signatures. The machine-readable [migration manifest](../../tests/Kirora.Tests/Fixtures/migration-20261102-api-changes.json) records exact historical removals, new signatures, and model-member type/required changes. Unit tests and tools/check-public-api.py require the exact new baseline and exact historical deltas; unexpected changes fail. No compatibility failure is silently ignored.
 
 Phase 2: 1 missing/changed signatures. Phase 3: 30 missing/changed signatures; 174 added signatures. A type change produces a removed old signature and an added replacement. These counts describe signature deltas, not independent conceptual defects.
 
@@ -140,7 +140,7 @@ The [previous endpoint/schema comparison](upstream-2026-11-02/CHANGE-REPORT.md) 
 - `tests/Kirora.Tests/ExtendedEndpointInvoker.g.cs`
 - `tests/Kirora.Tests/PublicApiTests.cs`
 - `tests/Kirora.Tests/Fixtures/public-api-upstream-30043317.txt`
-- `tests/Kirora.Tests/Fixtures/migration-api-changes.json`
+- `tests/Kirora.Tests/Fixtures/migration-20261102-api-changes.json`
 - `tests/Kirora.Tests/Fixtures/core-examples.json`
 - `examples/Kirora.Examples/CoreResourceExamples.cs`
 - `src/Kirora/Serialization/OptionalConverters.g.cs`

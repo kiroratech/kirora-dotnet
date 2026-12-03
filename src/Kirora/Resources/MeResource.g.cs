@@ -5,7 +5,7 @@ using Kirora.Models;
 
 namespace Kirora.Resources;
 
-/// <summary>MeResource Kirora API contract.</summary>
+/// <summary>These operations return the calling API key, its scopes and its workspace. Call `getMe` first to check that a key works and holds the scopes you need.</summary>
 public sealed class MeResource
 {
     private readonly KiroraHttpTransport transport;

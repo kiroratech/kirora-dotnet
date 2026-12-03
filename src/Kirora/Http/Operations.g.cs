@@ -33,6 +33,7 @@ internal static class Operations
     internal static readonly Operation DeleteEventName = new("deleteEventName", "DELETE", "done", false, null);
     internal static readonly Operation DefineEventName = new("defineEventName", "PUT", "converges", false, null);
     internal static readonly Operation ListStandardEventNames = new("listStandardEventNames", "GET", "read", false, null);
+    internal static readonly Operation GetEvent = new("getEvent", "GET", "read", false, null);
     internal static readonly Operation ListLists = new("listLists", "GET", "read", false, null);
     internal static readonly Operation CreateList = new("createList", "POST", "unique", true, null);
     internal static readonly Operation GetList = new("getList", "GET", "read", false, null);
@@ -105,6 +106,7 @@ internal static class Operations
     internal static readonly Operation UpdateConversionGoal = new("updateConversionGoal", "PATCH", "converges", false, null);
     internal static readonly Operation DeleteConversionGoal = new("deleteConversionGoal", "DELETE", "done", false, null);
     internal static readonly Operation GetConversionGoalMetrics = new("getConversionGoalMetrics", "GET", "read", false, null);
+    internal static readonly Operation ListConversionGoalMetrics = new("listConversionGoalMetrics", "GET", "read", false, null);
     internal static readonly Operation ListTemplates = new("listTemplates", "GET", "read", false, null);
     internal static readonly Operation CreateTemplate = new("createTemplate", "POST", "unsafe", true, null);
     internal static readonly Operation GetTemplate = new("getTemplate", "GET", "read", false, null);
@@ -160,8 +162,15 @@ internal static class Operations
     internal static readonly Operation DeleteSendingDomain = new("deleteSendingDomain", "DELETE", "done", false, null);
     internal static readonly Operation CheckSendingDomain = new("checkSendingDomain", "POST", "converges", true, null);
     internal static readonly Operation GetSendingDomainUsage = new("getSendingDomainUsage", "GET", "read", false, null);
+    internal static readonly Operation RequestSendingDomainReview = new("requestSendingDomainReview", "POST", "converges", true, null);
     internal static readonly Operation ListSenders = new("listSenders", "GET", "read", false, null);
     internal static readonly Operation ListPushProjects = new("listPushProjects", "GET", "read", false, null);
+    internal static readonly Operation ListSmsConnections = new("listSmsConnections", "GET", "read", false, null);
+    internal static readonly Operation GetSmsConnection = new("getSmsConnection", "GET", "read", false, null);
+    internal static readonly Operation ListSmsSenders = new("listSmsSenders", "GET", "read", false, null);
+    internal static readonly Operation GetSmsSender = new("getSmsSender", "GET", "read", false, null);
+    internal static readonly Operation ListSmsSenderGroups = new("listSmsSenderGroups", "GET", "read", false, null);
+    internal static readonly Operation GetSmsSenderGroup = new("getSmsSenderGroup", "GET", "read", false, null);
     internal static readonly Operation ListWebhooks = new("listWebhooks", "GET", "read", false, null);
     internal static readonly Operation CreateWebhook = new("createWebhook", "POST", "unique", true, null);
     internal static readonly Operation GetWebhook = new("getWebhook", "GET", "read", false, null);
@@ -178,6 +187,7 @@ internal static class Operations
     internal static readonly Operation GetTransactionalReport = new("getTransactionalReport", "GET", "read", false, null);
     internal static readonly Operation GetFunnelReport = new("getFunnelReport", "POST", "read", false, null);
     internal static readonly Operation GetRfmSummary = new("getRfmSummary", "GET", "read", false, null);
+    internal static readonly Operation ListTransactionalMessageReports = new("listTransactionalMessageReports", "GET", "read", false, null);
     internal static readonly Operation GetMe = new("getMe", "GET", "read", false, null);
     internal static readonly Operation ListWorkspaces = new("listWorkspaces", "GET", "read", false, null);
     internal static readonly Operation CreateWorkspace = new("createWorkspace", "POST", "unique", true, null);

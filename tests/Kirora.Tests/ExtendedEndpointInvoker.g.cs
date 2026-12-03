@@ -45,6 +45,7 @@ internal static class ExtendedEndpointInvoker
             case "deleteEventName": await client.Events.DeleteNameAsync(Path("name"), options, cancellationToken); return null;
             case "defineEventName": return await client.Events.DefineNameAsync(Path("name"), Read<DefineEventNameInput>(), options, cancellationToken);
             case "listStandardEventNames": return await client.Events.ListStandardNamesAsync(options, cancellationToken);
+            case "getEvent": return await client.Events.GetAsync(Path("eventId"), options, cancellationToken);
             case "listLists": return await client.Lists.ListAsync(Query<ListListsQuery>(), options, cancellationToken);
             case "createList": return await client.Lists.CreateAsync(Read<CreateListInput>(), options, cancellationToken);
             case "getList": return await client.Lists.GetAsync(Path("id"), options, cancellationToken);
@@ -117,6 +118,7 @@ internal static class ExtendedEndpointInvoker
             case "updateConversionGoal": return await client.ConversionGoals.UpdateAsync(Path("id"), Read<UpdateConversionGoalInput>(), options, cancellationToken);
             case "deleteConversionGoal": await client.ConversionGoals.DeleteAsync(Path("id"), options, cancellationToken); return null;
             case "getConversionGoalMetrics": return await client.ConversionGoals.GetMetricsAsync(Path("id"), Query<GetConversionGoalMetricsQuery>(), options, cancellationToken);
+            case "listConversionGoalMetrics": return await client.ConversionGoals.ListMetricsAsync(Query<ListConversionGoalMetricsQuery>(), options, cancellationToken);
             case "listTemplates": return await client.Templates.ListAsync(Query<ListTemplatesQuery>(), options, cancellationToken);
             case "createTemplate": return await client.Templates.CreateAsync(Read<CreateTemplateInput>(), options, cancellationToken);
             case "getTemplate": return await client.Templates.GetAsync(Path("id"), options, cancellationToken);
@@ -177,8 +179,15 @@ internal static class ExtendedEndpointInvoker
             case "deleteSendingDomain": await client.SendingDomains.DeleteAsync(Path("id"), options, cancellationToken); return null;
             case "checkSendingDomain": return await client.SendingDomains.CheckAsync(Path("id"), options, cancellationToken);
             case "getSendingDomainUsage": return await client.SendingDomains.GetUsageAsync(Path("id"), options, cancellationToken);
+            case "requestSendingDomainReview": return await client.SendingDomains.RequestReviewAsync(Path("id"), options, cancellationToken);
             case "listSenders": return await client.Senders.ListAsync(options, cancellationToken);
             case "listPushProjects": return await client.PushProjects.ListAsync(Query<ListPushProjectsQuery>(), options, cancellationToken);
+            case "listSmsConnections": return await client.SmsConnections.ListAsync(options, cancellationToken);
+            case "getSmsConnection": return await client.SmsConnections.GetAsync(Path("id"), options, cancellationToken);
+            case "listSmsSenders": return await client.SmsSenders.ListAsync(Query<ListSmsSendersQuery>(), options, cancellationToken);
+            case "getSmsSender": return await client.SmsSenders.GetAsync(Path("id"), options, cancellationToken);
+            case "listSmsSenderGroups": return await client.SmsSenders.ListGroupsAsync(options, cancellationToken);
+            case "getSmsSenderGroup": return await client.SmsSenders.GetGroupAsync(Path("id"), options, cancellationToken);
             case "listWebhooks": return await client.Webhooks.ListAsync(Query<ListWebhooksQuery>(), options, cancellationToken);
             case "createWebhook": return await client.Webhooks.CreateAsync(Read<CreateWebhookInput>(), options, cancellationToken);
             case "getWebhook": return await client.Webhooks.GetAsync(Path("id"), options, cancellationToken);
@@ -195,6 +204,7 @@ internal static class ExtendedEndpointInvoker
             case "getTransactionalReport": return await client.Reports.GetTransactionalAsync(Query<GetTransactionalReportQuery>(), options, cancellationToken);
             case "getFunnelReport": return await client.Reports.GetFunnelAsync(Read<FunnelDefinitionInput>(), options, cancellationToken);
             case "getRfmSummary": return await client.Reports.GetRfmSummaryAsync(options, cancellationToken);
+            case "listTransactionalMessageReports": return await client.Reports.ListTransactionalMessagesAsync(Query<ListTransactionalMessageReportsQuery>(), options, cancellationToken);
             case "getMe": return await client.Me.GetAsync(options, cancellationToken);
             case "listWorkspaces": return await client.Workspaces.ListAsync(Query<ListWorkspacesQuery>(), options, cancellationToken);
             case "createWorkspace": return await client.Workspaces.CreateAsync(Read<CreateWorkspaceInput>(), options, cancellationToken);

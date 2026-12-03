@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Validate local alpha artifacts; --release fails closed on unresolved maintainer metadata."""
+"""Validate local package artifacts; --release fails closed on unresolved maintainer metadata."""
 import argparse,json,re,sys,xml.etree.ElementTree as E
 from pathlib import Path
 from zipfile import ZipFile
@@ -16,7 +16,8 @@ with ZipFile(package) as z:
  for field in ['description','tags','readme']:
   if not text(field):issues.append('Missing '+field)
  if 'THIRD-PARTY-NOTICES.txt' not in names:issues.append('Missing upstream specification attribution')
- elif (root/'spec/LICENSE').read_text() not in z.read('THIRD-PARTY-NOTICES.txt').decode():issues.append('Upstream MIT license text is missing')
+ # Compare without line endings: Windows checkouts and packs use CRLF.
+ elif (root/'spec/LICENSE').read_text().replace('\r\n','\n') not in z.read('THIRD-PARTY-NOTICES.txt').decode().replace('\r\n','\n'):issues.append('Upstream MIT license text is missing')
  if text('readme') not in names:issues.append('README is not included')
  if 'lib/net8.0/Kirora.dll' not in names or 'lib/net8.0/Kirora.xml' not in names:issues.append('Missing net8.0 library/XML documentation')
  if any(n.startswith('lib/') and not n.startswith('lib/net8.0/') for n in names):issues.append('Unexpected target framework')
@@ -35,7 +36,7 @@ with ZipFile(package) as z:
   if not config.get('maintainerApproved'):issues.append('Maintainer approval is not recorded')
   if not config.get('licenseExpression') or text('license')!=config['licenseExpression']:issues.append('Approved license expression is missing/mismatched')
   if not config.get('repositoryUrl') or repo is None or repo.get('url')!=config['repositoryUrl'] or not repo.get('commit'):issues.append('Approved repository/commit metadata is missing')
-  if not re.fullmatch(r'\d+\.\d+\.\d+-alpha\.\d+',config['version']):issues.append('Only explicit alpha versions are allowed by this workflow')
+  if not re.fullmatch(r'\d+\.\d+\.\d+(-[0-9A-Za-z]+(\.[0-9A-Za-z]+)*)?',config['version']):issues.append('The release version must be SemVer')
 symbols=package.with_suffix('.snupkg')
 if not symbols.exists():issues.append('Missing symbols package')
 else:

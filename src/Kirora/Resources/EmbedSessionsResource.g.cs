@@ -5,7 +5,7 @@ using Kirora.Models;
 
 namespace Kirora.Resources;
 
-/// <summary>EmbedSessionsResource Kirora API contract.</summary>
+/// <summary>Embed sessions let a partner's customers use Kirora's segment and email builders inside the partner's app for 15 minutes, without a key of their own. See Choose an integration.</summary>
 public sealed class EmbedSessionsResource
 {
     private readonly KiroraHttpTransport transport;

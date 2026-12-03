@@ -5,7 +5,7 @@ using Kirora.Models;
 
 namespace Kirora.Resources;
 
-/// <summary>AssetsResource Kirora API contract.</summary>
+/// <summary>An asset is an image you upload for a template's image blocks, served from a public URL. Anyone with the URL can see it, so never upload anything private.</summary>
 public sealed class AssetsResource
 {
     private readonly KiroraHttpTransport transport;

@@ -5,7 +5,7 @@ using Kirora.Models;
 
 namespace Kirora.Resources;
 
-/// <summary>ReportsResource Kirora API contract.</summary>
+/// <summary>Reports show how sending performs: the workspace overview, a comparison of campaigns, transactional delivery and conversion funnels. A report's window is counted by calendar day in the workspace's timezone, and a `to` date is exclusive.</summary>
 public sealed class ReportsResource
 {
     private readonly KiroraHttpTransport transport;
@@ -40,4 +40,9 @@ public sealed class ReportsResource
     /// <remarks>Scope: reports:read. Retry policy: read. See the operation contract for key-kind restrictions.</remarks>
     public Task<GetRfmSummaryResponse> GetRfmSummaryAsync(KiroraRequestOptions? options = null, CancellationToken cancellationToken = default) =>
         transport.SendAsync<GetRfmSummaryResponse>(Operations.GetRfmSummary, "/v1/reports/rfm", null, null, options, cancellationToken);
+
+    /// <summary>List transactional sends by template. Operation: listTransactionalMessageReports.</summary>
+    /// <remarks>Scope: reports:read. Retry policy: read. See the operation contract for key-kind restrictions.</remarks>
+    public Task<ListTransactionalMessageReportsResponse> ListTransactionalMessagesAsync(ListTransactionalMessageReportsQuery? query = null, KiroraRequestOptions? options = null, CancellationToken cancellationToken = default) =>
+        transport.SendAsync<ListTransactionalMessageReportsResponse>(Operations.ListTransactionalMessageReports, "/v1/reports/transactional/messages", null, query, options, cancellationToken);
 }

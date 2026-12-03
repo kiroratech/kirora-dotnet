@@ -19,7 +19,7 @@ System.Text.Json normally ignores unknown DTO properties; deserializing a legacy
 
 New baseline: 7123 public signatures. Compared with 30043317: 396 removed/replaced, 316 added. Signature differences count replacements twice (old removal/new addition). Historical Phase 2/3 deltas and the previous-pin delta are all enforced exactly, with no blanket suppression.
 
-The [machine-readable manifest](../tests/Kirora.Tests/Fixtures/migration-20261103-api-changes.json) includes every removed signature, every added signature and existing-model member/required changes. The old baseline files are immutable. Required/nullability source changes below supplement reflection signatures, which do not fully encode those C# semantics.
+The [machine-readable manifest](../../tests/Kirora.Tests/Fixtures/migration-20261103-api-changes.json) includes every removed signature, every added signature and existing-model member/required changes. The old baseline files are immutable. Required/nullability source changes below supplement reflection signatures, which do not fully encode those C# semantics.
 
 ## Every removed or replaced signature from 30043317
 

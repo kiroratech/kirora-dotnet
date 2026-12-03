@@ -5,20 +5,23 @@ using Kirora.Models;
 
 namespace Kirora.Exceptions;
 
-/// <summary>An API refusal. Unknown server error codes are preserved.</summary>
-public class KiroraApiException : Exception
+/// <summary>
+/// The API refused the request with an error response. Subclasses identify common statuses;
+/// branch on <see cref="Code"/> for specific errors. Unknown future codes are preserved.
+/// </summary>
+public class KiroraApiException : KiroraException
 {
-    /// <summary>Provides the documented configuration or response value.</summary>
+    /// <summary>The API error code, such as <c>NOT_FOUND</c> or <c>VALIDATION_ERROR</c>.</summary>
     public string Code { get; }
-    /// <summary>Provides the documented configuration or response value.</summary>
+    /// <summary>The HTTP status code of the response.</summary>
     public HttpStatusCode StatusCode => Metadata.StatusCode;
-    /// <summary>Provides the documented configuration or response value.</summary>
+    /// <summary>The request ID. Include it when contacting Kirora support.</summary>
     public string? RequestId => Metadata.RequestId;
-    /// <summary>Provides the documented configuration or response value.</summary>
+    /// <summary>The status, request ID, retry and rate-limit details of the response.</summary>
     public KiroraResponseMetadata Metadata { get; }
-    /// <summary>Provides the documented configuration or response value.</summary>
+    /// <summary>Field-level validation errors, or an empty list.</summary>
     public IReadOnlyList<FieldError> Errors { get; }
-    /// <summary>Provides the documented configuration or response value.</summary>
+    /// <summary>Structured details for the error code, when the API supplies them.</summary>
     public JsonElement? Details { get; }
 
     internal KiroraApiException(string code, string message, KiroraResponseMetadata metadata,
@@ -41,32 +44,37 @@ public class KiroraApiException : Exception
         };
 }
 
-/// <summary>KiroraAuthenticationException Kirora API contract.</summary>
+/// <summary>The API key is missing, invalid, revoked or expired (HTTP 401).</summary>
 public sealed class KiroraAuthenticationException : KiroraApiException
 {
     internal KiroraAuthenticationException(string c, string m, KiroraResponseMetadata r, IReadOnlyList<FieldError> e, JsonElement? d) : base(c, m, r, e, d) { }
 }
-/// <summary>KiroraForbiddenException Kirora API contract.</summary>
+
+/// <summary>The key may not perform this operation (HTTP 403), for example because of a missing scope, plan limit or workspace state.</summary>
 public sealed class KiroraForbiddenException : KiroraApiException
 {
     internal KiroraForbiddenException(string c, string m, KiroraResponseMetadata r, IReadOnlyList<FieldError> e, JsonElement? d) : base(c, m, r, e, d) { }
 }
-/// <summary>KiroraNotFoundException Kirora API contract.</summary>
+
+/// <summary>The resource does not exist in this workspace (HTTP 404).</summary>
 public sealed class KiroraNotFoundException : KiroraApiException
 {
     internal KiroraNotFoundException(string c, string m, KiroraResponseMetadata r, IReadOnlyList<FieldError> e, JsonElement? d) : base(c, m, r, e, d) { }
 }
-/// <summary>KiroraConflictException Kirora API contract.</summary>
+
+/// <summary>The request conflicts with the resource's current state, or an idempotency key is in use (HTTP 409).</summary>
 public sealed class KiroraConflictException : KiroraApiException
 {
     internal KiroraConflictException(string c, string m, KiroraResponseMetadata r, IReadOnlyList<FieldError> e, JsonElement? d) : base(c, m, r, e, d) { }
 }
-/// <summary>KiroraRateLimitException Kirora API contract.</summary>
+
+/// <summary>The rate limit was exceeded (HTTP 429). <see cref="KiroraResponseMetadata.RetryAfter"/> says when to try again.</summary>
 public sealed class KiroraRateLimitException : KiroraApiException
 {
     internal KiroraRateLimitException(string c, string m, KiroraResponseMetadata r, IReadOnlyList<FieldError> e, JsonElement? d) : base(c, m, r, e, d) { }
 }
-/// <summary>KiroraValidationException Kirora API contract.</summary>
+
+/// <summary>The request failed validation (<c>VALIDATION_ERROR</c> or <c>DRAFT_INCOMPLETE</c>). See <see cref="KiroraApiException.Errors"/>.</summary>
 public sealed class KiroraValidationException : KiroraApiException
 {
     internal KiroraValidationException(string c, string m, KiroraResponseMetadata r, IReadOnlyList<FieldError> e, JsonElement? d) : base(c, m, r, e, d) { }

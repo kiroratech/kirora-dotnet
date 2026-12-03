@@ -1,6 +1,6 @@
 {
   "description": "Official Kirora OpenAPI contract pinned to an immutable upstream commit. Code generation verifies version and SHA-256.",
-  "url": "https://raw.githubusercontent.com/kiroratech/openapi/80060d50bfa80f3c82b89a363a229c5b1c39506a/openapi.json",
+  "url": "https://raw.githubusercontent.com/kiroratech/openapi/3e9f5e1b16cf7af02ee8fa573b14503b13395dfa/openapi.json",
   "version": "1.0.0",
-  "sha256": "b6bec37ca55ab8c0355d94fa608b21a2d8d100dbed8792abc6783c9c6b09bb4d"
+  "sha256": "14c69c71a60151bced237ba4ac19b82707160cfa8e6ba73b64a204bc454291b5"
 }

@@ -5,7 +5,7 @@ using Kirora.Models;
 
 namespace Kirora.Resources;
 
-/// <summary>ConversionGoalsResource Kirora API contract.</summary>
+/// <summary>A conversion goal says what counts as a result for a campaign or a journey: an event, such as an order, done within a window after one of its messages, with an event property summed as revenue. A journey's and a campaign's metrics report their goals; a journey can also end each enrollment when its goal is reached. Goals need a paid plan.</summary>
 public sealed class ConversionGoalsResource
 {
     private readonly KiroraHttpTransport transport;
@@ -40,4 +40,9 @@ public sealed class ConversionGoalsResource
     /// <remarks>Scope: conversion-goals:read. Retry policy: read. See the operation contract for key-kind restrictions.</remarks>
     public Task<GetConversionGoalMetricsResponse> GetMetricsAsync(string id, GetConversionGoalMetricsQuery? query = null, KiroraRequestOptions? options = null, CancellationToken cancellationToken = default) =>
         transport.SendAsync<GetConversionGoalMetricsResponse>(Operations.GetConversionGoalMetrics, $"/v1/conversion-goals/{ResourceHelpers.Segment(id)}/metrics", null, query, options, cancellationToken);
+
+    /// <summary>Report every goal's results for a campaign or journey. Operation: listConversionGoalMetrics.</summary>
+    /// <remarks>Scope: conversion-goals:read. Retry policy: read. See the operation contract for key-kind restrictions.</remarks>
+    public Task<ListConversionGoalMetricsResponse> ListMetricsAsync(ListConversionGoalMetricsQuery? query = null, KiroraRequestOptions? options = null, CancellationToken cancellationToken = default) =>
+        transport.SendAsync<ListConversionGoalMetricsResponse>(Operations.ListConversionGoalMetrics, "/v1/conversion-goals/metrics", null, query, options, cancellationToken);
 }

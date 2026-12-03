@@ -5,7 +5,7 @@ using Kirora.Models;
 
 namespace Kirora.Resources;
 
-/// <summary>ContactsResource Kirora API contract.</summary>
+/// <summary>A contact is one person you can message, with their profile, custom attributes, consent on each channel and topic choices. `identify` creates or updates a contact by your `externalId`, then email, then phone, so use it for every sync rather than looking contacts up by id first. Being on a list or in a segment is not consent: marketing reaches a contact only with consent on its channel. A contact's own records sit under it too: its lists, segments, topic choices, events, journeys, messages and push installations, each a device or browser registered by your own stable `externalInstallationId`. See IDs and identity.</summary>
 public sealed class ContactsResource
 {
     private readonly KiroraHttpTransport transport;
@@ -127,8 +127,8 @@ public sealed class ContactsResource
         transport.SendAsync<ListContactMessagesResponse>(Operations.ListContactMessages, $"/v1/contacts/{ResourceHelpers.Segment(id)}/messages", null, query, options, cancellationToken);
 
     /// <summary>Lazily enumerates all pages for listContactMessages, preserving filters and cancellation.</summary>
-    public IAsyncEnumerable<OutboundMessage> ListMessagesAllAsync(string id, ListContactMessagesQuery? query = null, KiroraRequestOptions? options = null, CancellationToken cancellationToken = default) =>
-        transport.EnumerateAsync<ListContactMessagesResponse, OutboundMessage>(Operations.ListContactMessages, $"/v1/contacts/{ResourceHelpers.Segment(id)}/messages", query, options,
+    public IAsyncEnumerable<ContactMessage> ListMessagesAllAsync(string id, ListContactMessagesQuery? query = null, KiroraRequestOptions? options = null, CancellationToken cancellationToken = default) =>
+        transport.EnumerateAsync<ListContactMessagesResponse, ContactMessage>(Operations.ListContactMessages, $"/v1/contacts/{ResourceHelpers.Segment(id)}/messages", query, options,
             page => page.Data, page => page.Meta.Pagination.NextCursor, cancellationToken);
 
     /// <summary>List a contact's push installations. Operation: listPushInstallations.</summary>

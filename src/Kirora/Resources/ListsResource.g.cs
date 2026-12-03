@@ -5,7 +5,7 @@ using Kirora.Models;
 
 namespace Kirora.Resources;
 
-/// <summary>ListsResource Kirora API contract.</summary>
+/// <summary>A list is a fixed set of contacts you add and remove yourself; its membership changes only when you change it. Use a list for an audience you manage, a segment for one described by rules, and a tag to label campaigns and templates, not people. Adding contacts to a list can enroll them in a journey triggered by joining it. A contact's lists: `GET /v1/contacts/{id}/lists`.</summary>
 public sealed class ListsResource
 {
     private readonly KiroraHttpTransport transport;

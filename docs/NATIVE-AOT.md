@@ -4,7 +4,7 @@
 
 A .NET 8 Native AOT executable was published for **osx-x64** using installed SDK **8.0.404** and Apple's Command Line Tools clang. The binary ran successfully with `--require-native`, confirming dynamic code support was disabled and reflection-based JSON serialization was off.
 
-The offline smoke covers DI, bearer request construction, generated optional fields and explicit nulls, request/response unions, recursive template/campaign/segment content, structured errors, pagination, multipart uploads and CSV downloads. Its HttpMessageHandler is fake; it performs no live network calls to Kirora. It is a smoke test, not exhaustive verification of all 183 endpoints under AOT.
+The offline smoke covers DI, bearer request construction, generated optional fields and explicit nulls, request/response unions, recursive template/campaign/segment content, structured errors, pagination, multipart uploads and CSV downloads. Its HttpMessageHandler is fake; it performs no live network calls to Kirora. It is a smoke test, not exhaustive verification of every endpoint under AOT.
 
 ```sh
 dotnet publish examples/Kirora.NativeAotSmoke --configuration Release --runtime osx-x64 \
@@ -34,4 +34,6 @@ The installed SDK selects its known .NET 8 runtime/compiler packs (8.0.11). This
 
 ## New-contract readiness validation
 
-The smoke was repeated after migration to upstream commit 30043317efd68ffceeab882019431e57b7463018, using .NET SDK 8.0.404 and Apple clang 21 on osx-x64. Native publish and --require-native execution passed. The harness now also calls the new brand-kit and journey activation-check endpoints and serializes structured transactional delivery, using fake HTTP only. Reflection JSON is disabled and the native-mode assertion checks dynamic code support is unavailable. The same framework IL3000 and Apple linker warnings remain. No live Native AOT network test or broader-platform verification is claimed. See REPOSITORY-READINESS.md for logs/check commands and other release blockers.
+The smoke was repeated after migration to upstream commit 30043317efd68ffceeab882019431e57b7463018, using .NET SDK 8.0.404 and Apple clang 21 on osx-x64. Native publish and --require-native execution passed. The harness now also calls the new brand-kit and journey activation-check endpoints and serializes structured transactional delivery, using fake HTTP only. Reflection JSON is disabled and the native-mode assertion checks dynamic code support is unavailable. The same framework IL3000 and Apple linker warnings remain. No live Native AOT network test or broader-platform verification is claimed. See [repository readiness](maintainers/REPOSITORY-READINESS.md) for logs/check commands and other release blockers.
+
+The smoke was repeated on 2026-12-02 after the migration to upstream commit 3e9f5e1b16cf7af02ee8fa573b14503b13395dfa, on **osx-arm64** with .NET SDK 8.0.428. Native publish and `--require-native` execution passed, using the compact embedded contract and fake HTTP only. Linux and Windows AOT are still not verified.
