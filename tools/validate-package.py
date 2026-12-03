@@ -16,7 +16,8 @@ with ZipFile(package) as z:
  for field in ['description','tags','readme']:
   if not text(field):issues.append('Missing '+field)
  if 'THIRD-PARTY-NOTICES.txt' not in names:issues.append('Missing upstream specification attribution')
- elif (root/'spec/LICENSE').read_text() not in z.read('THIRD-PARTY-NOTICES.txt').decode():issues.append('Upstream MIT license text is missing')
+ # Compare without line endings: Windows checkouts and packs use CRLF.
+ elif (root/'spec/LICENSE').read_text().replace('\r\n','\n') not in z.read('THIRD-PARTY-NOTICES.txt').decode().replace('\r\n','\n'):issues.append('Upstream MIT license text is missing')
  if text('readme') not in names:issues.append('README is not included')
  if 'lib/net8.0/Kirora.dll' not in names or 'lib/net8.0/Kirora.xml' not in names:issues.append('Missing net8.0 library/XML documentation')
  if any(n.startswith('lib/') and not n.startswith('lib/net8.0/') for n in names):issues.append('Unexpected target framework')
